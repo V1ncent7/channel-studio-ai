@@ -1,0 +1,360 @@
+/**
+ * KanCard styles — the single most-rendered component in the app.
+ *
+ * Visual structure:
+ *   article.kan-card
+ *     ├─ span.kan-card__bar          ← 3px solid colour bar (status)
+ *     └─ div.kan-card__body          ← content column
+ *         ├─ header.kan-card__top    ← pill + dot + tier + retry + comp dot
+ *         ├─ h4.kan-card__title      ← 2-line clamp idea text
+ *         └─ footer.kan-card__meta   ← mono "计划 04-25 18:00" / "12 分钟前"
+ *
+ * State driven via `[data-state="..."]` selectors:
+ *   - failed:    danger-tinted background
+ *   - published: 60% opacity (visual "done" cue)
+ *   - others:    elevated surface
+ *
+ * Focus-visible: 2px warm outline. We deliberately avoid a hover
+ * background change that would compete with the focus ring on
+ * keyboard users.
+ */
+
+.kan-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3);
+  margin: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.kan-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.kan-card:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 1px;
+}
+
+/* Left status bar — 3px solid colour. */
+.kan-card__bar {
+  flex: 0 0 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--text-dim);
+}
+
+.kan-card[data-state="pending"] .kan-card__bar,
+.kan-card[data-state="queued"] .kan-card__bar {
+  background: var(--text-dim);
+}
+
+.kan-card[data-state="running"] .kan-card__bar,
+.kan-card[data-state="generating"] .kan-card__bar,
+.kan-card[data-state="publishing"] .kan-card__bar {
+  background: var(--accent-cool);
+}
+
+.kan-card[data-state="plan_ready"] .kan-card__bar,
+.kan-card[data-state="review_ready"] .kan-card__bar {
+  background: var(--status-warn);
+}
+
+.kan-card[data-state="succeeded"] .kan-card__bar,
+.kan-card[data-state="scheduled"] .kan-card__bar,
+.kan-card[data-state="published"] .kan-card__bar {
+  background: var(--status-success);
+}
+
+.kan-card[data-state="failed"] .kan-card__bar,
+.kan-card[data-state="cancelled"] .kan-card__bar {
+  background: var(--status-danger);
+}
+
+/* State-tinted backgrounds. */
+.kan-card[data-state="failed"],
+.kan-card[data-state="cancelled"] {
+  background: var(--status-danger-bg);
+}
+
+.kan-card[data-state="published"] {
+  opacity: 0.6;
+}
+
+/* Body column. */
+.kan-card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0; /* allow flex children to shrink for clamp */
+}
+
+.kan-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.kan-card__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  line-height: var(--leading-tight, 1.3);
+  /* 2-line clamp. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+.kan-card__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tier badge. */
+.kan-card__tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  background: var(--accent-warm-bg);
+  color: var(--accent-warm);
+  letter-spacing: 0.04em;
+}
+
+.kan-card__tier[data-tier="S"] {
+  background: var(--accent-warm);
+  color: var(--bg-canvas);
+}
+
+.kan-card__tier[data-tier="C"] {
+  background: var(--status-neutral-bg);
+  color: var(--text-dim);
+}
+
+.kan-card__retry {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--status-warn);
+  font-variant-numeric: tabular-nums;
+}
+
+.kan-card__compliance {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-cool);
+}
+
+/* Embedded 5-dot progress skeleton (generating-state cards only). */
+.kan-card__skeleton {
+  margin-top: var(--space-1);
+  min-height: 12px;
+}
+
+.kan-card__skeleton .progress-skeleton {
+  font-size: 11px;
+}
+
+/* mono utility shared with column-header, kept here for cards that
+   use it inline. */
+.kan-card .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kan-card {
+    transition: none;
+  }
+}
+
+/**
+ * Inline hover quick-actions (audit BP improvement).
+ *
+ * Always rendered in DOM (screen readers + keyboard reach them),
+ * hidden visually until card is hovered OR focus-within. Bottom-right
+ * anchor, opacity-only transition so layout doesn't jump.
+ */
+.kan-card { position: relative; }
+
+.kan-card__quick-actions {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.kan-card:hover .kan-card__quick-actions,
+.kan-card:focus-within .kan-card__quick-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kan-card__qa {
+  appearance: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  transition: all var(--dur-fast) var(--ease-out);
+  box-shadow: var(--shadow-card-hover);
+}
+.kan-card__qa:hover {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm-bg);
+}
+
+.kan-card__qa--approve {
+  background: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: var(--bg-elevated);
+}
+.kan-card__qa--approve:hover {
+  background: var(--accent-warm-deep);
+  border-color: var(--accent-warm-deep);
+}
+
+.kan-card__qa--danger {
+  color: var(--status-danger);
+  border-color: var(--status-danger-bg);
+}
+.kan-card__qa--danger:hover {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kan-card__quick-actions {
+    transition: none;
+  }
+}
+
+/**
+ * Multi-select checkbox (audit BP improvement C — batch operations).
+ *
+ * Anchored top-right; opposite corner from the quick-actions cluster so
+ * the two never overlap. Hidden until hover/focus-within OR the card is
+ * already selected (so existing selections stay visible at a glance).
+ */
+.kan-card__select {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  z-index: 1;
+}
+
+.kan-card:hover .kan-card__select,
+.kan-card:focus-within .kan-card__select,
+.kan-card[data-selected="true"] .kan-card__select {
+  opacity: 1;
+}
+
+.kan-card__select-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--border-default);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.kan-card__select-input:hover {
+  border-color: var(--accent-warm);
+}
+
+.kan-card__select-input:checked {
+  background: var(--accent-warm);
+  border-color: var(--accent-warm);
+}
+
+.kan-card__select-input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--bg-elevated);
+  -webkit-mask: linear-gradient(45deg, transparent 35%, #000 35% 65%, transparent 65%) center / 70% 2px no-repeat,
+    linear-gradient(-45deg, transparent 35%, #000 35% 65%, transparent 65%) center / 2px 70% no-repeat;
+  mask: linear-gradient(45deg, transparent 35%, #000 35% 65%, transparent 65%) center / 70% 2px no-repeat,
+    linear-gradient(-45deg, transparent 35%, #000 35% 65%, transparent 65%) center / 2px 70% no-repeat;
+}
+
+/* Simpler tick rendered via background-image fallback. */
+.kan-card__select-input:checked {
+  background-image: linear-gradient(45deg, transparent 45%, var(--bg-elevated) 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, var(--bg-elevated) 45% 55%, transparent 55%);
+  background-size: 60% 1.5px, 1.5px 60%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.kan-card__select-input:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+/* Card visual when selected — warm-tinted background + copper border. */
+.kan-card[data-selected="true"] {
+  background: var(--accent-warm-bg);
+  border-color: var(--accent-warm);
+}
+
+.kan-card[data-selected="true"] .kan-card__bar {
+  background: var(--accent-warm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kan-card__select,
+  .kan-card__select-input {
+    transition: none;
+  }
+}

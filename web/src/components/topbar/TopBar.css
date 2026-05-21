@@ -1,0 +1,95 @@
+/**
+ * TopBar — sticky header layout.
+ *
+ * Vertical stack: optional readonly banner above the main row. The main
+ * row is a 3-column flex (brand · counts · right cluster).
+ *
+ * The container wears `position: sticky; top: 0` so it stays anchored
+ * while the kanban scrolls. We also `z-index: 40` to clear the Compose
+ * bar's `z-index: 30` plus column headers' `position: sticky`.
+ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  /* The whole topbar (banner + row) collapses to --topbar-height when no
+     banner is present; the banner adds 32px on top. */
+}
+
+.topbar__readonly-banner {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent-warm);
+  background: var(--accent-warm-bg);
+  border-bottom: 1px solid var(--border-subtle);
+  letter-spacing: 0.02em;
+}
+
+.topbar__row {
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+}
+
+.topbar__brand {
+  flex: 0 0 auto;
+}
+
+.topbar__brand-mark {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.topbar__counts {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar__right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar__cmdk {
+  appearance: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.topbar__cmdk:hover {
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+}
+
+.topbar__sse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

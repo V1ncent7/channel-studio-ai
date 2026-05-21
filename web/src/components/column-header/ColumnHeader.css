@@ -1,0 +1,156 @@
+/**
+ * ColumnHeader styles — sticky top of every kanban column.
+ *
+ * Sticky behaviour: we want the header to remain visible as the user
+ * scrolls long lists. `position: sticky; top: 0;` plus an opaque
+ * background prevents the cards beneath from showing through. The
+ * background uses --bg-canvas (not --bg-elevated) so the card rim
+ * still reads against it.
+ *
+ * The breakdown row only appears in __all__; a thin border-top
+ * separates it from the title row to signal "this is meta, not the
+ * label itself".
+ */
+
+.column-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-canvas);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.column-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 24px;
+}
+
+.column-header__label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.column-header__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Make the count clickable (filter trigger). Button reset + warm hover. */
+button.column-header__count {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+button.column-header__count:hover {
+  background: var(--accent-warm-bg);
+  border-color: var(--accent-warm-bg);
+  color: var(--accent-warm);
+}
+button.column-header__count:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+/* Filter-input mode — same row height as label mode, swap label for input. */
+.column-header__row--filter {
+  gap: 6px;
+}
+
+.column-header__filter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  background: var(--bg-elevated);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.column-header__filter-input::placeholder {
+  color: var(--text-dim);
+}
+
+.column-header__filter-input:focus {
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 0 2px var(--accent-warm-bg);
+}
+
+.column-header[data-filter-active="true"] {
+  /* Warm rim on the column header itself when filter is active. */
+  border-bottom-color: var(--accent-warm);
+}
+
+.column-header__filter-clear {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.column-header__filter-clear:hover {
+  background: var(--status-neutral-bg);
+  color: var(--text-primary);
+}
+.column-header__filter-clear:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+.column-header__breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.column-header__breakdown-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.column-header__breakdown-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Per-column accent (current column emphasis) hooked by the parent
+   adding data-active="true". Day-2 doesn't set it yet — day-3 will. */
+.column-header[data-active="true"] {
+  border-bottom-color: var(--accent-warm);
+}

@@ -1,0 +1,70 @@
+/**
+ * Badge styles — BEM-lite (.badge / .badge__icon / .badge__label) +
+ * variant attribute selector. Token-driven, no hard-coded colours.
+ *
+ * Variant treatments per UIUX §1.1 + §3:
+ *   - danger   solid red bg, white-ish text  (block / failed)
+ *   - warn     outline yellow                 (soften / drift)
+ *   - success  solid green bg, white-ish text (ready / published)
+ *   - neutral  outline grey                   (counts / meta)
+ *
+ * Sizing: fixed 20px height, 4px radius. Compact enough for the column
+ * header counts and the kanban card meta row.
+ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 20px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge__icon,
+.badge__icon-slot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge__icon-slot .icon {
+  display: block;
+}
+
+.badge__label {
+  white-space: nowrap;
+}
+
+.badge[data-variant="danger"] {
+  background: var(--status-danger);
+  color: var(--text-primary);
+  border-color: var(--status-danger);
+}
+
+.badge[data-variant="warn"] {
+  background: transparent;
+  color: var(--status-warn);
+  border-color: var(--status-warn);
+}
+
+.badge[data-variant="success"] {
+  background: var(--status-success);
+  color: var(--text-primary);
+  border-color: var(--status-success);
+}
+
+.badge[data-variant="neutral"] {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--border-default);
+}

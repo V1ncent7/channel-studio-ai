@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>Channel Studio · 排期与发布</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/primitives.css" />
+    <link rel="stylesheet" href="/layout.css" />
+    <style>
+      .rail__item svg { width: 18px; height: 18px; }
+
+      /* 发布中心：左列表 380px + 右详情 */
+      .pub-layout {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: var(--space-4);
+        padding: var(--space-5) var(--space-6);
+        height: calc(100vh - var(--topbar-height));
+        min-height: 0;
+      }
+      .pub-list {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        min-height: 0;
+      }
+      .pub-list__head {
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .pub-list__body {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--space-2);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .pub-item {
+        padding: var(--space-3);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-left: 3px solid var(--state-pending);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: background var(--dur-fast), border-color var(--dur-fast);
+      }
+      .pub-item:hover { background: var(--bg-elevated); }
+      .pub-item[aria-selected="true"] {
+        background: var(--accent-warm-bg);
+        border-color: var(--accent-warm-border);
+        border-left-color: var(--accent-warm);
+      }
+      .pub-item[data-status="ready"]      { border-left-color: var(--state-ready); }
+      .pub-item[data-status="scheduled"]  { border-left-color: var(--state-scheduled); }
+      .pub-item[data-status="publishing"] { border-left-color: var(--state-publishing); }
+      .pub-item[data-status="published"]  { border-left-color: var(--state-published); opacity: 0.7; }
+      .pub-item[data-status="failed"]     { border-left-color: var(--state-failed); }
+      .pub-item__top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: var(--text-xs);
+      }
+      .pub-item__id { font-family: var(--font-mono); color: var(--text-dim); }
+      .pub-item__time { font-family: var(--font-mono); color: var(--text-muted); }
+      .pub-item__title {
+        font-size: var(--text-sm);
+        color: var(--text-primary);
+        line-height: var(--leading-normal);
+        margin: 0 0 var(--space-2) 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .pub-item__meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .pub-detail {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .pub-detail__head {
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-3);
+      }
+      .pub-detail__body {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--space-5);
+      }
+      .pub-detail__body.split {
+        display: grid;
+        grid-template-columns: minmax(360px, 1fr) 1fr;
+        gap: var(--space-5);
+        padding: var(--space-5);
+      }
+      .pub-detail__foot {
+        padding: var(--space-3) var(--space-5);
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-2);
+        background: var(--bg-panel);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" aria-label="主导航">
+        <div class="rail__brand" title="Channel Studio 指挥中心">CS</div>
+        <a class="rail__item" href="/" data-tooltip="总览" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </a>
+        <a class="rail__item" href="/analytics" data-tooltip="数据与分析" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/>
+            <rect x="17" y="3" width="4" height="18" rx="1"/>
+          </svg>
+        </a>
+        <a class="rail__item" href="/schedule" aria-current="page" data-tooltip="排期与发布" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/>
+          </svg>
+        </a>
+        <div class="rail__spacer"></div>
+        <a class="rail__item" href="/editor" data-tooltip="Remotion 编辑器" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2"/><path d="M13 15h4"/>
+          </svg>
+        </a>
+      </aside>
+
+      <header class="topbar">
+        <div>
+          <span class="topbar__crumb">排期与发布</span>
+          <span class="topbar__crumb-dim">·</span>
+          <span id="publish-sub" style="font-size: var(--text-sm); color: var(--text-muted); font-family: var(--font-mono);">—</span>
+        </div>
+        <div class="topbar__actions" style="margin-left: auto; display: flex; gap: var(--space-3); align-items: center;">
+          <label class="field" style="margin: 0; display: flex; align-items: center; gap: var(--space-2);">
+            <span class="field__label" style="margin: 0; white-space: nowrap; color: var(--text-dim); font-size: var(--text-xs);">内容垂类</span>
+            <select id="domain-selector" class="select" style="min-width: 160px;" title="Channel Studio 内容垂类（DomainProfile）"></select>
+          </label>
+          <button id="btn-wechat-login" class="btn btn--subtle btn--sm" type="button" title="远程扫码登录视频号">
+            扫码登录 WeChat
+          </button>
+          <span id="sse-status" class="topbar__status" data-state="connecting">实时同步</span>
+        </div>
+      </header>
+
+      <!-- A5: Remote QR login dialog -->
+      <dialog id="wechat-login-dlg" class="drawer" style="max-width: 420px;">
+        <header class="drawer__head">
+          <h2 class="drawer__title">扫码登录 · 视频号</h2>
+          <button class="btn btn--ghost btn--sm" id="wechat-login-close" type="button">关闭</button>
+        </header>
+        <div class="drawer__body" style="text-align: center;">
+          <div id="wechat-login-status" class="label-eyebrow" style="margin-bottom: var(--space-3); color: var(--text-muted);">准备中…</div>
+          <div id="wechat-login-qr-wrap" style="min-height: 260px; display: flex; align-items: center; justify-content: center; background: var(--bg-sunken); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+            <div class="spinner"></div>
+          </div>
+          <p style="margin-top: var(--space-3); font-size: var(--text-sm); color: var(--text-muted); line-height: var(--leading-normal);">
+            请用手机打开<strong>「视频号助手」小程序 / APP</strong>扫码。<br>
+            登录成功后本对话框会自动提示。Cookie 保存于服务器本地 <code>.auth/wechat/</code>。
+          </p>
+        </div>
+      </dialog>
+
+      <main class="main" style="overflow: hidden;">
+        <div class="pub-layout">
+          <!-- 左：列表 + tab 过滤 -->
+          <section class="pub-list">
+            <header class="pub-list__head">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="label-eyebrow">发布队列</span>
+                <span id="list-count" style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted);">—</span>
+              </div>
+              <div class="segmented" id="filter-tabs" style="width: 100%;">
+                <button class="segmented__item" aria-selected="true"  data-filter="active">进行中</button>
+                <button class="segmented__item" aria-selected="false" data-filter="published">已发</button>
+                <button class="segmented__item" aria-selected="false" data-filter="failed">异常</button>
+                <button class="segmented__item" aria-selected="false" data-filter="all">全部</button>
+              </div>
+            </header>
+            <div class="pub-list__body" id="list-body">
+              <div class="empty" style="min-height: 120px;">
+                <div class="empty__icon">⏳</div>
+                <div class="empty__title">加载中…</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 右：详情 + 动作 -->
+          <section class="pub-detail" id="pub-detail">
+            <div class="empty" style="flex: 1; min-height: 100%;">
+              <div class="empty__icon">📬</div>
+              <div class="empty__title">选择左侧一条进入发布预览</div>
+              <div class="empty__sub">支持"唤起辅助发布"（半自动，人工点发布按钮）与"标记已发布"（手动录入 feedId）。</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/publish.js"></script>
+    <script type="module" src="/domain-selector.js"></script>
+  </body>
+</html>

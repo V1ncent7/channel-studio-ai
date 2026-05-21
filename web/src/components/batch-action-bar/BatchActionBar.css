@@ -1,0 +1,143 @@
+/**
+ * BatchActionBar — bottom-center floating bar.
+ *
+ * Anchored to viewport bottom so the kanban scroll doesn't yank it. Slides
+ * up from below using transform (compositor-friendly). z-index sits above
+ * the kanban but BELOW the drawer (drawer = 50, bar = 30) so opening the
+ * drawer on a selected card still covers the bar cleanly.
+ */
+
+.batch-action-bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%) translateY(0);
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 12px 8px 14px;
+
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 24px rgba(64, 38, 18, 0.18);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+
+  animation: batch-action-bar-rise 180ms var(--ease-out);
+}
+
+@keyframes batch-action-bar-rise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batch-action-bar {
+    animation: none;
+  }
+}
+
+.batch-action-bar__count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--accent-warm);
+}
+
+.batch-action-bar__state {
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 2px 8px;
+  background: var(--accent-warm-bg);
+  border-radius: var(--radius-sm);
+}
+
+.batch-action-bar__sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+}
+
+.batch-action-bar__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.batch-action-bar__btn {
+  appearance: none;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.batch-action-bar__btn:hover {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm-bg);
+}
+
+.batch-action-bar__btn[data-variant="primary"] {
+  background: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: var(--bg-elevated);
+}
+.batch-action-bar__btn[data-variant="primary"]:hover {
+  background: var(--accent-warm-deep);
+  border-color: var(--accent-warm-deep);
+}
+
+.batch-action-bar__btn[data-variant="danger"] {
+  color: var(--status-danger);
+  border-color: var(--status-danger-bg);
+}
+.batch-action-bar__btn[data-variant="danger"]:hover {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger);
+}
+
+.batch-action-bar__close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--space-1);
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.batch-action-bar__close:hover {
+  background: var(--status-neutral-bg);
+  color: var(--text-primary);
+}
+
+.batch-action-bar__btn:focus-visible,
+.batch-action-bar__close:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}

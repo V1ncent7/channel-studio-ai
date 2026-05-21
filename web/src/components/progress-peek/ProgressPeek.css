@@ -1,0 +1,121 @@
+/**
+ * ProgressPeek — hover popover style.
+ *
+ * Small, scannable, and visually distinct from the KanCard surface so it
+ * reads as an overlay. Mono log lines so timestamps + stage tags align
+ * vertically when the user scans for "what just changed".
+ */
+
+.progress-peek-host {
+  pointer-events: none; /* never block clicks on cards under it */
+}
+
+.progress-peek {
+  pointer-events: none; /* peek itself is non-interactive */
+  width: 320px;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
+
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 22px rgba(64, 38, 18, 0.18);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+
+  animation: progress-peek-rise 140ms var(--ease-out);
+}
+
+@keyframes progress-peek-rise {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-peek { animation: none; }
+}
+
+.progress-peek__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--accent-warm-bg);
+}
+
+.progress-peek__head-label {
+  font-weight: var(--weight-medium);
+  color: var(--accent-warm);
+  font-size: 12px;
+}
+
+.progress-peek__head-sub {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.progress-peek[data-state="failed"] .progress-peek__head {
+  background: var(--status-danger-bg);
+}
+.progress-peek[data-state="failed"] .progress-peek__head-label {
+  color: var(--status-danger);
+}
+
+.progress-peek__logs {
+  list-style: none;
+  margin: 0;
+  padding: 6px 12px 8px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.progress-peek__log {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 6px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+  align-items: baseline;
+}
+.progress-peek__log:last-child { border-bottom: none; }
+
+.progress-peek__log-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.progress-peek__log-stage {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-warm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 1px 4px;
+  background: var(--accent-warm-bg);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.progress-peek__log-msg {
+  font-size: 12px;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.progress-peek__empty {
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 6px 0;
+}

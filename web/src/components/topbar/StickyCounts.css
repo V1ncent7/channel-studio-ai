@@ -1,0 +1,39 @@
+/**
+ * StickyCounts — flat ribbon of mono numbers.
+ *
+ * `<dt>` (label) is dim secondary text; `<dd>` (value) is primary mono.
+ * The middle dot separator is `var(--text-dim)` — visible but quiet.
+ */
+
+.sticky-counts {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.sticky-counts__group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.sticky-counts__label {
+  margin: 0;
+  color: var(--text-dim);
+  font-weight: var(--weight-regular);
+}
+
+.sticky-counts__value {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.sticky-counts__sep {
+  color: var(--text-dim);
+  user-select: none;
+}

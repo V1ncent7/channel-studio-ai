@@ -1,0 +1,83 @@
+/**
+ * DomainPill styles — pill shape + colour swatch driven by data-domain.
+ *
+ * Layout: dot (8px sm / 10px md) + optional label, both vertically
+ * centred. Pill height: 16px (sm) / 20px (md). All radii pill = 999px.
+ *
+ * Colour strategy: each domain has its own background colour swatch on
+ * the dot, while the pill itself stays neutral so multiple pills in a
+ * row don't fight for attention. UIUX §1.1 specifies equal visual weight
+ * across domains; we get that for free by reusing tokens.
+ */
+
+.domain-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.domain-pill[data-size="md"] {
+  height: 20px;
+}
+
+.domain-pill[data-size="sm"] {
+  height: 16px;
+  padding: 0 var(--space-1);
+  font-size: 11px;
+}
+
+.domain-pill__dot {
+  display: inline-block;
+  border-radius: var(--radius-pill);
+  flex: 0 0 auto;
+}
+
+.domain-pill[data-size="md"] .domain-pill__dot {
+  width: 10px;
+  height: 10px;
+}
+
+.domain-pill[data-size="sm"] .domain-pill__dot {
+  width: 8px;
+  height: 8px;
+}
+
+.domain-pill[data-domain="senior-life"] .domain-pill__dot {
+  background: var(--domain-senior-life);
+}
+
+.domain-pill[data-domain="family-cooking"] .domain-pill__dot {
+  background: var(--domain-family-cooking);
+}
+
+.domain-pill[data-domain="retirement-life"] .domain-pill__dot {
+  background: var(--domain-retirement-life);
+}
+
+.domain-pill[data-domain="mobile-tutor"] .domain-pill__dot {
+  background: var(--domain-mobile-tutor);
+}
+
+.domain-pill[data-domain="anti-scam"] .domain-pill__dot {
+  background: var(--domain-anti-scam);
+}
+
+/**
+ * __all__ is the read-only aggregate. Grey hollow ring instead of a
+ * filled dot — user knows "0 seconds" they're not in an editable scope
+ * (UIUX §4.7 product stance #4).
+ */
+.domain-pill[data-domain="__all__"] .domain-pill__dot {
+  background: transparent;
+  border: 1.5px solid var(--text-dim);
+}

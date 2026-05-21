@@ -1,0 +1,55 @@
+/**
+ * List styles — vertical scroll container for KanCards.
+ *
+ * Layout philosophy:
+ *   The List does NOT own the column outer padding. The parent column
+ *   (KanbanPage) decides how much breathing room sits between
+ *   ColumnHeader and the list, so the list itself just provides:
+ *     - vertical scrolling
+ *     - inter-card gap of var(--space-2) (8px)
+ *     - a relative positioning context so the virtualised inner
+ *       spacer's absolutely-positioned children can paint correctly.
+ *
+ * The `data-virtualised="true"` switch toggles the inner-spacer mode:
+ *   - direct mode: children flow as a normal column with `gap`.
+ *   - virtualised mode: an inner `div.list__inner` is sized to
+ *     `getTotalSize()` and items absolute-position via translateY.
+ */
+
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Account for scrollbar so cards don't shift sideways when N grows. */
+  scrollbar-gutter: stable;
+}
+
+.list[data-virtualised="true"] {
+  /* Children paint into .list__inner, not directly into .list. */
+  display: block;
+  gap: 0;
+}
+
+.list__inner {
+  position: relative;
+  width: 100%;
+}
+
+.list__empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-2);
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Hide the empty paragraph when no children supplied; we only want it
+   if it has content. */
+.list__empty:empty {
+  display: none;
+}

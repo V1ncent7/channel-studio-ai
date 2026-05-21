@@ -1,0 +1,128 @@
+.assets-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.assets-tab__section-title {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.assets-tab__final {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.assets-tab__final-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.assets-tab__bundle-link,
+.assets-tab__final-link {
+  font-size: var(--text-sm);
+  color: var(--accent-cool);
+  text-decoration: none;
+  font-family: var(--font-mono);
+}
+
+.assets-tab__bundle-link:hover,
+.assets-tab__final-link:hover {
+  text-decoration: underline;
+}
+
+.assets-tab__final-body {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.assets-tab__final-cover,
+.assets-tab__cover-empty {
+  width: 96px;
+  height: 128px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  object-fit: cover;
+  display: block;
+}
+
+.assets-tab__cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-align: center;
+}
+
+.assets-tab__missing {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.assets-tab__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.assets-tab__scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+
+.assets-tab__thumb {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+}
+
+.assets-tab__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 11px;
+  border: 1px dashed var(--border-default);
+}
+
+.assets-tab__scene-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+.assets-tab__scene-index {
+  color: var(--text-secondary);
+}
+
+.assets-tab__scene-file {
+  font-family: var(--font-mono);
+}
+
+.assets-tab__scene-dur {
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}

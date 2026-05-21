@@ -1,0 +1,139 @@
+{
+  "_meta": {
+    "generatedAt": "2026-04-25T02:12:47.550Z",
+    "domain": "senior-life",
+    "inputFile": "plan-soften.json",
+    "deltaCount": 7,
+    "softenCount": 5,
+    "blockCount": 0,
+    "warnCount": 0,
+    "driftCount": 2
+  },
+  "plan": {
+    "title": "老年人补钙那些事",
+    "subtitle": "钙片真的有用吗",
+    "hook": "每天补钙，身体更强壮",
+    "callToAction": "关注我们了解更多养生知识",
+    "fps": 30,
+    "scenes": [
+      {
+        "id": "scene-1",
+        "title": "补钙的重要性",
+        "summary": "为什么老年人需要补钙",
+        "bullets": [
+          "钙是骨骼的重要组成",
+          "老年后吸收率下降"
+        ],
+        "voiceover": "老年人每天补钙，可以让腿脚更有劲，减少骨折风险。",
+        "imagePrompt": "老人在公园散步，阳光明媚",
+        "durationInSeconds": 8,
+        "palette": {
+          "backgroundFrom": "#fff8f0",
+          "backgroundTo": "#ffe8d0",
+          "text": "#3a2a1a",
+          "accent": "#e07020"
+        }
+      }
+    ]
+  },
+  "deltas": [
+    {
+      "fieldPath": "title",
+      "field": "title",
+      "severity": "soften",
+      "originalFullText": "老年人补钙那些事",
+      "matchedSpan": {
+        "start": 3,
+        "end": 5
+      },
+      "rewrittenFullText": "老年人腿脚有劲那些事",
+      "rule": "calcium-absorb",
+      "reason": "保健品功效暗示",
+      "source": "compliance"
+    },
+    {
+      "fieldPath": "hook",
+      "field": "hook",
+      "severity": "soften",
+      "originalFullText": "每天补钙，身体更强壮",
+      "matchedSpan": {
+        "start": 2,
+        "end": 4
+      },
+      "rewrittenFullText": "每天腿脚有劲，身体更强壮",
+      "rule": "calcium-absorb",
+      "reason": "保健品功效暗示",
+      "source": "compliance"
+    },
+    {
+      "fieldPath": "scenes[0].title",
+      "field": "scene.title",
+      "severity": "soften",
+      "originalFullText": "补钙的重要性",
+      "matchedSpan": {
+        "start": 0,
+        "end": 2
+      },
+      "rewrittenFullText": "腿脚有劲的重要性",
+      "rule": "calcium-absorb",
+      "reason": "保健品功效暗示",
+      "source": "compliance"
+    },
+    {
+      "fieldPath": "scenes[0].summary",
+      "field": "scene.summary",
+      "severity": "soften",
+      "originalFullText": "为什么老年人需要补钙",
+      "matchedSpan": {
+        "start": 8,
+        "end": 10
+      },
+      "rewrittenFullText": "为什么老年人需要腿脚有劲",
+      "rule": "calcium-absorb",
+      "reason": "保健品功效暗示",
+      "source": "compliance"
+    },
+    {
+      "fieldPath": "scenes[0].voiceover",
+      "field": "scene.voiceover",
+      "severity": "soften",
+      "originalFullText": "老年人每天补钙，可以让腿脚更有劲，减少骨折风险。",
+      "matchedSpan": {
+        "start": 5,
+        "end": 7
+      },
+      "rewrittenFullText": "老年人每天腿脚有劲，可以让腿脚更有劲，减少骨折风险。",
+      "rule": "calcium-absorb",
+      "reason": "保健品功效暗示",
+      "source": "compliance"
+    },
+    {
+      "fieldPath": "hook",
+      "field": "hook",
+      "severity": "drift",
+      "originalFullText": "每天补钙，身体更强壮",
+      "matchedSpan": {
+        "start": 0,
+        "end": 2
+      },
+      "rewrittenFullText": null,
+      "rule": "foreign-term:每天",
+      "reason": "该词汇属于 retirement-life 域，请人工确认",
+      "source": "drift"
+    },
+    {
+      "fieldPath": "callToAction",
+      "field": "callToAction",
+      "severity": "drift",
+      "originalFullText": "关注我们了解更多养生知识",
+      "matchedSpan": {
+        "start": 0,
+        "end": 12
+      },
+      "rewrittenFullText": null,
+      "rule": "foreign-term:每天",
+      "reason": "该词汇属于 retirement-life 域，请人工确认",
+      "source": "drift"
+    }
+  ]
+}

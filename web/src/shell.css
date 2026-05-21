@@ -1,0 +1,61 @@
+/**
+ * Channel Studio shell — top-level grid that lays out the rail, topbar,
+ * and main content area.
+ *
+ * Grid:
+ *   ┌─────────┬─────────────────────┐
+ *   │  rail   │       topbar        │
+ *   │  56px   ├─────────────────────┤
+ *   │         │       main          │
+ *   │         │     (kanban)        │
+ *   └─────────┴─────────────────────┘
+ *
+ * The main area scrolls; the rail + topbar are fixed-position regions
+ * pinned to the viewport. We use `display: grid` so the column widths
+ * are declarative, and `min-height: 100vh` so the rail stretches.
+ *
+ * Why CSS grid (not flex):
+ *   The 2-axis layout (rail spans both rows; topbar spans one column;
+ *   main spans one column under topbar) is exactly what grid templates
+ *   express. Flex would need nested containers + magic numbers.
+ */
+
+#app {
+  display: grid;
+  grid-template-columns: var(--rail-width) 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "rail topbar"
+    "rail main";
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+#rail {
+  grid-area: rail;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+#topbar {
+  grid-area: topbar;
+}
+
+#kanban {
+  grid-area: main;
+  overflow-y: auto;
+  /* The compose bar sits at the top of the kanban with `position:
+     sticky; top: var(--topbar-height)` — but only when its scroll
+     container is THIS element. min-height ensures the column area
+     extends past the viewport. */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kanban-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}

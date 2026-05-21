@@ -1,0 +1,205 @@
+/**
+ * DomainSelector — popover-based dropdown styling.
+ *
+ * The component renders a native `<details>` + `<summary>` so we get free
+ * keyboard semantics and the open/closed state lives on the DOM (not in
+ * a JS atom that could go out of sync). All styling here is layered on
+ * top of that primitive.
+ *
+ * Variant tokens:
+ *   - data-variant="compact" → topbar (smaller height, tighter padding)
+ *   - data-variant="inline"  → Compose-embedded (slightly taller, label
+ *     always visible next to the pill)
+ *
+ * Why we don't use `position: fixed` for the popover:
+ *   The popover anchors to the summary element. `position: absolute` +
+ *   the parent `<details>` being `position: relative` keeps the popover
+ *   following the summary on scroll — behaviour the user expects from a
+ *   native dropdown. `fixed` would un-anchor and we'd have to manually
+ *   recompute on scroll.
+ */
+
+.domain-selector {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.domain-selector__summary {
+  /* Strip the native disclosure triangle — we render our own chevron. */
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.domain-selector__summary::-webkit-details-marker {
+  display: none;
+}
+
+.domain-selector[data-variant="inline"] .domain-selector__summary {
+  height: 32px;
+  padding: 0 var(--space-3);
+}
+
+.domain-selector__summary:hover {
+  border-color: var(--border-default);
+  background: var(--bg-elevated);
+}
+
+.domain-selector[open] .domain-selector__summary {
+  border-color: var(--accent-warm);
+}
+
+.domain-selector__current-label {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.domain-selector__chevron {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--text-secondary);
+  margin-left: var(--space-1);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.domain-selector[open] .domain-selector__chevron {
+  transform: rotate(180deg);
+}
+
+.domain-selector__popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: var(--space-1);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.domain-selector__option {
+  /* Strip default <button> chrome. */
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.domain-selector__option:hover {
+  background: var(--bg-sunken);
+}
+
+.domain-selector__option[data-selected="true"] {
+  background: var(--accent-warm-bg);
+  color: var(--text-primary);
+}
+
+.domain-selector__option-label {
+  flex: 1;
+}
+
+.domain-selector__caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+
+.domain-selector__cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-sunken);
+}
+
+.domain-selector__cap[data-cap="ai"] {
+  color: var(--accent-warm);
+}
+
+.domain-selector__cap[data-cap="redo"] {
+  color: var(--accent-cool);
+}
+
+/**
+ * BP-12 M3+ rollout — 成长路径 chip (产品决定 ③).
+ * 一个小型彩色 dot + 文字 chip，紧跟在域 label 后面，让运营看到每个域
+ * "在成长曲线哪一档"。
+ *   cold-start (灰色 dot)   → 0-9 样本，手工累积期
+ *   warming-up (warm dot)    → 10-29 样本，AI 建议可用但 fallback only
+ *   production (success dot) → 30+ 样本，全功能
+ */
+.domain-selector__growth {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: var(--space-2);
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-sunken);
+  white-space: nowrap;
+}
+
+.domain-selector__growth-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.domain-selector__growth[data-tier="cold-start"] .domain-selector__growth-dot {
+  background: var(--text-dim);
+}
+.domain-selector__growth[data-tier="warming-up"] {
+  color: var(--text-secondary);
+}
+.domain-selector__growth[data-tier="warming-up"] .domain-selector__growth-dot {
+  background: var(--accent-warm);
+}
+.domain-selector__growth[data-tier="production"] {
+  color: var(--status-success);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+.domain-selector__growth[data-tier="production"] .domain-selector__growth-dot {
+  background: var(--status-success);
+}
+
+.domain-selector__growth .mono {
+  font-family: var(--font-mono);
+}

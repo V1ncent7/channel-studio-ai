@@ -1,0 +1,154 @@
+/**
+ * ComplianceLine — visual treatment for the 4 severities.
+ *
+ * Tokens consumed: --status-danger/-bg, --status-warn/-bg,
+ * --status-success-bg, --status-neutral-bg, --text-primary/-secondary/-dim,
+ * spacings + radii.
+ *
+ * Each severity drives a distinct `data-severity` selector so the CSS
+ * cascade does NOT need JS-side conditional class lists.
+ */
+
+.compliance-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.compliance-line__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.compliance-line__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compliance-line__source {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral-bg);
+  color: var(--text-dim);
+}
+
+.compliance-line__source--drift {
+  background: var(--accent-cool-bg);
+  color: var(--accent-cool);
+}
+
+.compliance-line__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.compliance-line__hit {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.compliance-line__before s {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.compliance-line__arrow {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding-left: var(--space-1);
+}
+
+.compliance-line__after {
+  border-bottom: 1px dashed var(--status-warn);
+  padding-bottom: 2px;
+  color: var(--text-primary);
+}
+
+.compliance-line__pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--status-danger);
+  color: #fff;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+}
+
+.compliance-line__expand {
+  margin-top: var(--space-2);
+}
+
+.compliance-line__expand summary {
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.compliance-line__original {
+  margin: var(--space-1) 0 0;
+  color: var(--text-dim);
+}
+
+.compliance-line__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 11px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-2);
+}
+
+.compliance-line__severity-label {
+  font-weight: var(--weight-medium);
+}
+
+.compliance-line__rule {
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.compliance-line__reason {
+  color: var(--text-secondary);
+  flex: 1 1 auto;
+}
+
+/* Severity tints — left border colour distinguishes the 4 variants. */
+.compliance-line[data-severity="block"] {
+  border-left: 3px solid var(--status-danger);
+  background: var(--status-danger-bg);
+}
+.compliance-line[data-severity="soften"] {
+  border-left: 3px solid var(--status-warn);
+}
+.compliance-line[data-severity="warn"] {
+  border-left: 3px solid var(--status-warn);
+}
+.compliance-line[data-severity="drift"] {
+  border-left: 3px solid var(--accent-cool);
+}
+.compliance-line[data-severity="drift"] .compliance-line__meta {
+  font-style: italic;
+}

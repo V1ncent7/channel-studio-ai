@@ -1,0 +1,64 @@
+.compliance-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.compliance-tab__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.compliance-tab__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  gap: 2px;
+}
+
+.compliance-tab__stat[data-severity="block"] {
+  border-left: 3px solid var(--status-danger);
+}
+.compliance-tab__stat[data-severity="soften"] {
+  border-left: 3px solid var(--status-warn);
+}
+.compliance-tab__stat[data-severity="warn"] {
+  border-left: 3px solid var(--status-warn);
+}
+.compliance-tab__stat[data-severity="drift"] {
+  border-left: 3px solid var(--accent-cool);
+}
+
+.compliance-tab__stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.compliance-tab__stat-value {
+  font-size: 18px;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.compliance-tab__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.compliance-tab__row {
+  /* ComplianceLine owns its own card chrome — this row is just a host. */
+  display: block;
+}
+
+.compliance-tab__empty {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

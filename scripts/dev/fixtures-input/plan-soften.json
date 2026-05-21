@@ -1,0 +1,24 @@
+{
+  "title": "老年人补钙那些事",
+  "subtitle": "钙片真的有用吗",
+  "hook": "每天补钙，身体更强壮",
+  "callToAction": "关注我们了解更多养生知识",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "补钙的重要性",
+      "summary": "为什么老年人需要补钙",
+      "bullets": ["钙是骨骼的重要组成", "老年后吸收率下降"],
+      "voiceover": "老年人每天补钙，可以让腿脚更有劲，减少骨折风险。",
+      "imagePrompt": "老人在公园散步，阳光明媚",
+      "durationInSeconds": 8,
+      "palette": {
+        "backgroundFrom": "#fff8f0",
+        "backgroundTo": "#ffe8d0",
+        "text": "#3a2a1a",
+        "accent": "#e07020"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+/**
+ * SseDot — 8px circle whose background colour reflects $sseState.
+ *
+ * Colour mapping mirrors the same status palette StatusDot uses, but
+ * keyed off `data-tone` rather than `data-state` so we don't conflate
+ * lifecycle states with connection states.
+ *
+ * Pulse animation: 1.6s opacity-only breath. Suppressed when prefers-reduced-motion.
+ */
+
+.sse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  flex: 0 0 auto;
+  /* Hairline ring so the dot doesn't disappear against bg-elevated. */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.sse-dot[data-tone="neutral"] {
+  background: var(--status-neutral);
+}
+
+.sse-dot[data-tone="success"] {
+  background: var(--status-success);
+}
+
+.sse-dot[data-tone="warn"] {
+  background: var(--status-warn);
+}
+
+.sse-dot[data-tone="danger"] {
+  background: var(--status-danger);
+}
+
+.sse-dot[data-pulse="true"] {
+  animation: sse-dot-pulse 1.6s var(--ease-out) infinite;
+}
+
+@keyframes sse-dot-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sse-dot[data-pulse="true"] {
+    animation: none;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "家常红烧肉做法",
+  "subtitle": "简单三步做出好吃的红烧肉",
+  "hook": "今天教大家做一道经典家常菜，记得防跌扶手放好",
+  "callToAction": "关注我学更多家常菜做法",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "选肉和准备",
+      "summary": "如何选好五花肉",
+      "bullets": ["选新鲜五花肉", "提前焯水去腥"],
+      "voiceover": "做红烧肉，记得先把肉焯水，大火烧开转小火慢炖。",
+      "imagePrompt": "厨房里切猪肉，新鲜五花肉放在砧板上",
+      "durationInSeconds": 8,
+      "palette": {
+        "backgroundFrom": "#fff5e0",
+        "backgroundTo": "#ffe0b0",
+        "text": "#3a2000",
+        "accent": "#c05000"
+      }
+    }
+  ]
+}

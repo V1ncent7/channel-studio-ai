@@ -1,0 +1,45 @@
+/**
+ * Icon styles — UIUX §3 unified icon surface.
+ *
+ * The component renders one of two element types:
+ *   - inline `<svg class="icon icon--inline">` for generic glyphs
+ *   - external `<img class="icon icon--domain">` for the 5 domain icons
+ *
+ * Both share the same sizing protocol (the JS sets `width`/`height`
+ * inline so the box is correct even before this CSS lands), and both
+ * use `display: inline-block` so they sit on the same baseline as
+ * adjacent text without inheriting `vertical-align: baseline` quirks.
+ *
+ * `currentColor` carries the fill on inline SVGs — the parent's text
+ * colour wins, no per-icon overrides needed.
+ *
+ * Domain icons intentionally do NOT inherit `currentColor`. Their SVG
+ * source uses `currentColor` against the `<img>` element, but `<img>`
+ * never propagates `color` into the embedded document, so the SVG paints
+ * with its own intrinsic black currentColor by default. This is the
+ * trade-off for caching them as separate assets — see Icon.ts for why.
+ */
+
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+
+.icon--inline {
+  color: currentColor;
+  fill: currentColor;
+}
+
+.icon--inline text {
+  fill: currentColor;
+}
+
+.icon--domain {
+  /* Domain SVGs paint with their own fill (currentColor inside the SVG
+     resolves against an undefined image-document color, which falls back
+     to black on most browsers). The wrapping pill / row supplies the
+     semantic colour via background or sibling dot. */
+  pointer-events: none;
+  user-select: none;
+}

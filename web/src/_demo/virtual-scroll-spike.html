@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Virtual Scroll Spike (S2 day-2)</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #0d0f14;
+        color: #ecedf1;
+      }
+      .spike {
+        display: grid;
+        grid-template-columns: 320px 320px;
+        gap: 16px;
+        padding: 16px;
+      }
+      .spike__col {
+        height: calc(100vh - 96px);
+        background: #0a0c11;
+        border: 1px solid #1c1f28;
+        border-radius: 8px;
+        padding: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .spike__head {
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .spike__hud {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+      }
+      .spike__btn {
+        appearance: none;
+        background: #ffb84d;
+        color: #0d0f14;
+        border: 0;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin-bottom: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="spike">
+      <section class="spike__col">
+        <div class="spike__head">N=3000 · @tanstack/virtual-core</div>
+        <button class="spike__btn" data-act="scroll-virtual">Auto-scroll &amp; sample fps</button>
+        <div id="virtual-host" style="flex: 1 1 auto; min-height: 0"></div>
+      </section>
+      <section class="spike__col">
+        <div class="spike__head">N=3000 · DOM-only baseline</div>
+        <button class="spike__btn" data-act="scroll-direct">Auto-scroll &amp; sample fps</button>
+        <div id="direct-host" style="flex: 1 1 auto; min-height: 0"></div>
+      </section>
+    </main>
+    <output class="spike__hud" id="hud">FPS: idle</output>
+    <script type="module" src="./virtual-scroll-spike.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+/**
+ * SplitDrawer — overlay, backdrop, left/right split, tab strip.
+ *
+ * Widths drive off `--split-drawer-left-w` / `--split-drawer-right-w` so
+ * the caller can adjust on a per-instance basis (e.g. compose 720 vs 880).
+ */
+
+:root {
+  --split-drawer-left-w: 360px;
+  --split-drawer-right-w: 360px;
+  --split-drawer-head-h: 56px;
+  --split-drawer-tabs-h: 40px;
+}
+
+.split-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.split-drawer[data-open="true"] {
+  pointer-events: auto;
+}
+
+.split-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.split-drawer__shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--split-drawer-left-w) + var(--split-drawer-right-w));
+  max-width: 100vw;
+  height: 100vh;
+  background: var(--bg-canvas);
+  border-left: 1px solid var(--border-default);
+  box-shadow: var(--shadow-overlay);
+  animation: split-drawer-slide var(--dur-base) var(--ease-out);
+}
+
+@keyframes split-drawer-slide {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.split-drawer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  height: var(--split-drawer-head-h);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.split-drawer__entry-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.split-drawer__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.split-drawer__status {
+  flex-shrink: 0;
+}
+
+.split-drawer__autofix {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+.split-drawer__close {
+  flex-shrink: 0;
+  appearance: none;
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 10px;
+}
+.split-drawer__close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.split-drawer__body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: var(--split-drawer-left-w) var(--split-drawer-right-w);
+  min-height: 0;
+}
+
+.split-drawer__left {
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--bg-sunken);
+}
+
+.split-drawer__right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.split-drawer__tabs {
+  display: flex;
+  height: var(--split-drawer-tabs-h);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.split-drawer__tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  flex: 1 1 0;
+  height: 100%;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-bottom: 2px solid transparent;
+}
+
+.split-drawer__tab:hover {
+  color: var(--text-secondary);
+}
+
+.split-drawer__tab--active {
+  color: var(--accent-warm);
+  border-bottom-color: var(--accent-warm);
+}
+
+.split-drawer__tab--disabled {
+  color: var(--text-dim);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.split-drawer__tab-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.split-drawer__tabpanel {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-4);
+}

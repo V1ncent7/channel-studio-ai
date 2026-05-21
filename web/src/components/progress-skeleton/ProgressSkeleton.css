@@ -1,0 +1,201 @@
+/**
+ * ProgressSkeleton — 5-node pipeline visualiser (UIUX §5).
+ *
+ * Visual structure (horizontal, default):
+ *
+ *   ●—————●—————●—————●—————●
+ *   creative script compliance assets render
+ *
+ * Each node carries a state attribute that drives colour:
+ *   - pending : text-dim (grey)
+ *   - active  : accent-cool with opacity pulse
+ *   - done    : status-success (green)
+ *   - failed  : status-danger (red)
+ *
+ * The connector lines between nodes carry no colour of their own — they
+ * inherit border-subtle so the dots are the focus. The dots themselves
+ * are a deliberate 8/10/12px depending on layout / showLabels to keep
+ * the visual rhythm intentional rather than uniform.
+ *
+ * Layout variants:
+ *   - data-layout="horizontal" data-show-labels="true"  full row + label
+ *   - data-layout="horizontal" data-show-labels="false" dot-only strip
+ *   - data-layout="vertical"                            stacked rows
+ *
+ * Accessibility: each node has aria-label="<label> — <state>" so screen
+ * readers narrate progress in natural Chinese.
+ */
+
+.progress-skeleton {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ── Horizontal layout ──────────────────────────────────────── */
+.progress-skeleton[data-layout="horizontal"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-height: 16px;
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__connector {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border-subtle);
+  align-self: center;
+  min-width: 8px;
+}
+
+.progress-skeleton[data-layout="horizontal"][data-show-labels="false"] .progress-skeleton__label,
+.progress-skeleton[data-layout="horizontal"][data-show-labels="false"] .progress-skeleton__event-text {
+  display: none;
+}
+
+/* Inline (showLabels=false) mode is hover-peekable — give the user a cue. */
+.progress-skeleton[data-show-labels="false"] {
+  cursor: help;
+  /* tabindex is not set automatically; the wired focusin still hooks via mouse */
+}
+.progress-skeleton[data-show-labels="false"]:hover {
+  filter: brightness(1.04);
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__event-text {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80px;
+  line-height: 1;
+}
+
+.progress-skeleton[data-layout="horizontal"] .progress-skeleton__error {
+  font-size: 11px;
+  color: var(--status-danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  line-height: 1;
+}
+
+/* ── Vertical layout ────────────────────────────────────────── */
+.progress-skeleton[data-layout="vertical"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__node {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__connector {
+  display: none;
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__label {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__event-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  grid-column: 2 / 3;
+  justify-self: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.progress-skeleton[data-layout="vertical"] .progress-skeleton__error {
+  grid-column: 2 / 4;
+  font-size: 12px;
+  color: var(--status-danger);
+  font-weight: var(--weight-medium);
+  margin-top: 2px;
+}
+
+/* ── Dot ─────────────────────────────────────────────────────── */
+.progress-skeleton__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--text-dim);
+  flex: 0 0 auto;
+}
+
+.progress-skeleton__node[data-state="pending"] .progress-skeleton__dot {
+  background: var(--text-dim);
+}
+
+.progress-skeleton__node[data-state="active"] .progress-skeleton__dot {
+  background: var(--accent-cool);
+  animation: progress-skeleton-breath 1.6s var(--ease-out) infinite;
+}
+
+.progress-skeleton__node[data-state="done"] .progress-skeleton__dot {
+  background: var(--status-success);
+}
+
+.progress-skeleton__node[data-state="failed"] .progress-skeleton__dot {
+  background: var(--status-danger);
+}
+
+@keyframes progress-skeleton-breath {
+  0% { opacity: 0.45; }
+  50% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-skeleton__node[data-state="active"] .progress-skeleton__dot {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Soft warning tint — used when a node finished with isWarning=true.
+   Claude Design PR 3: 走 --status-warn-bg token，与合规 amber 一致。 */
+.progress-skeleton__node[data-warning="true"] .progress-skeleton__dot {
+  box-shadow: 0 0 0 2px var(--status-warn-bg);
+}

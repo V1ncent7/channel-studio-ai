@@ -1,0 +1,260 @@
+/* ═══════════════════════════════════════════════════════════════
+   银龄视频 · 设计 Token 基础层
+   ───────────────────────────────────────────────────────────────
+   这是整个 UI 的唯一颜色/字号/间距事实来源。任何硬编码的数值都视为
+   事故。新增 token 必须附带使用场景注释。
+
+   Tier（层级）约定：
+     canvas   → 最深（页面背景）
+     panel    → 区域容器（sidebar / kanban column）
+     card     → 卡片/tile
+     elevated → hover / 激活态
+     overlay  → drawer / modal（带阴影与 alpha）
+     sunken   → input / code（嵌入面板下方）
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surfaces (三层深度 + overlay/sunken) ──────────────────── */
+  --bg-canvas:      #0a0b0e;
+  --bg-panel:       #101217;
+  --bg-card:        #161a22;
+  --bg-elevated:    #1c212b;
+  --bg-overlay:     #1a1e26;
+  --bg-sunken:      #0c0e12;
+
+  /* ── Borders (4 rank) ───────────────────────────────────────── */
+  --border-subtle:  #1e242e;
+  --border-default: #2a313d;
+  --border-strong:  #3d4552;
+  --border-focus:   rgba(255, 184, 77, 0.6);
+
+  /* ── Text (5 rank) ──────────────────────────────────────────── */
+  --text-primary:   #edf1f7;
+  --text-secondary: #c0c8d4;
+  --text-muted:     #8b95a5;
+  --text-dim:       #5c6472;
+  --text-disabled:  #3d4452;
+
+  /* ── Accents (warm primary + cool secondary) ────────────────── */
+  /* warm 用于 primary CTA、选中/当前态 */
+  --accent-warm:        #ffb84d;
+  --accent-warm-hover:  #ffc670;
+  --accent-warm-dim:    #b3801f;
+  --accent-warm-bg:     rgba(255, 184, 77, 0.12);
+  --accent-warm-border: rgba(255, 184, 77, 0.32);
+
+  /* cool 用于信息类强调、链接、数据高亮 */
+  --accent-cool:        #7ab7ff;
+  --accent-cool-hover:  #9bc8ff;
+  --accent-cool-bg:     rgba(122, 183, 255, 0.12);
+  --accent-cool-border: rgba(122, 183, 255, 0.32);
+
+  /* ── Semantic status (solid + tinted bg + alpha border) ─────── */
+  --status-ok:        #4ebb7a;
+  --status-ok-bg:     rgba(78, 187, 122, 0.12);
+  --status-ok-border: rgba(78, 187, 122, 0.32);
+
+  --status-warn:        #f5b94d;
+  --status-warn-bg:     rgba(245, 185, 77, 0.12);
+  --status-warn-border: rgba(245, 185, 77, 0.32);
+
+  --status-err:        #f66b7a;
+  --status-err-bg:     rgba(246, 107, 122, 0.12);
+  --status-err-border: rgba(246, 107, 122, 0.32);
+
+  --status-info:        #7ab7ff;
+  --status-info-bg:     rgba(122, 183, 255, 0.12);
+  --status-info-border: rgba(122, 183, 255, 0.32);
+
+  /* ── Tier 色 (Kanban 左侧 3px bar + Pill 边框) ───────────────── */
+  --tier-s: #f5d27a; /* 金 */
+  --tier-a: #c8cfd8; /* 银 */
+  --tier-b: #c4956b; /* 铜 */
+
+  /* ── Schedule 状态色 (Kanban card 左 bar) ────────────────────── */
+  --state-pending:    #5c6472;  /* 排队中 - 中性 */
+  --state-generating: #7ab7ff;  /* 生成中 - info */
+  --state-ready:      #4ebb7a;  /* 待审核 - ok */
+  --state-scheduled:  #b28cf5;  /* 已审核待发 - 紫（与 publishing 暖橙区分） */
+  --state-publishing: #ffb84d;  /* 发布中 - 温橙 */
+  --state-published:  #4ebb7a;  /* 已发布 - ok 半透明 */
+  --state-failed:     #f66b7a;  /* 异常 - err */
+
+  /* ── Typography 字体栈 ──────────────────────────────────────── */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
+               "Microsoft YaHei", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo",
+               "Consolas", "Liberation Mono", monospace;
+
+  /* ── 字号刻度 (base 13 —— 仪表盘密度) ────────────────────────── */
+  --text-xs:   11px;
+  --text-sm:   12px;
+  --text-base: 13px;   /* 默认 */
+  --text-md:   14px;
+  --text-lg:   16px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  32px;
+
+  /* ── 字重 ───────────────────────────────────────────────────── */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-bold:    600;
+
+  /* ── 行高 ───────────────────────────────────────────────────── */
+  --leading-tight:   1.25;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.7;
+
+  /* ── 字距 ───────────────────────────────────────────────────── */
+  --tracking-tight:  -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide:    0.03em;  /* uppercase label 专用 */
+
+  /* ── Spacing (4px 基准栅格) ─────────────────────────────────── */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ── Radius ────────────────────────────────────────────────── */
+  --radius-xs:   3px;
+  --radius-sm:   5px;
+  --radius-md:   7px;
+  --radius-lg:  10px;
+  --radius-xl:  14px;
+  --radius-pill: 999px;
+
+  /* ── Shadow (elevation tier) ───────────────────────────────── */
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.28);                         /* card */
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.38);                        /* popover */
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.48);                       /* drawer */
+  --shadow-4: 0 24px 64px rgba(0, 0, 0, 0.6);                        /* modal */
+  --shadow-focus: 0 0 0 3px rgba(255, 184, 77, 0.18);                /* focus ring */
+  --shadow-focus-cool: 0 0 0 3px rgba(122, 183, 255, 0.18);
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --dur-instant: 80ms;
+  --dur-fast:   140ms;
+  --dur-base:   200ms;
+  --dur-slow:   320ms;
+
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);    /* expo-out */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-linear: linear;
+
+  /* ── Z-index layers ─────────────────────────────────────────── */
+  --z-base:     0;
+  --z-sticky:  10;
+  --z-nav:     20;
+  --z-popover: 30;
+  --z-drawer:  40;
+  --z-modal:   50;
+  --z-toast:   60;
+
+  /* ── Layout constants ───────────────────────────────────────── */
+  --rail-width:     64px;   /* 左侧图标栏 */
+  --topbar-height:  52px;
+  --kanban-col-w:  300px;
+  --drawer-width:  480px;
+  --tier-bar-w:      3px;   /* Kanban card 左侧色条 */
+
+  /* ── 焦点环（所有 focus-visible 复用） ──────────────────────── */
+  --focus-ring: 2px solid var(--accent-warm);
+  --focus-ring-offset: 2px;
+}
+
+/* ── 全局 base reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  /* 禁止系统主题切换影响颜色表现 */
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 数字/ID/Prompt 预览全部等宽 —— 编辑器气质 */
+.mono,
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 表格数字、计数、百分比用此类以保持列对齐 */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* 大写 label（如 Kanban 列标题） */
+.label-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-muted);
+}
+
+a {
+  color: var(--accent-cool);
+  text-decoration: none;
+}
+a:hover { color: var(--accent-cool-hover); }
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
+}
+
+/* 滚动条 —— 细、低调、不喧宾夺主 */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* 用户禁用动画时一律降级 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

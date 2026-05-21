@@ -1,0 +1,216 @@
+/**
+ * tokens.css — Channel Studio design token source of truth.
+ *
+ * ── Claude Design 单轨（2026-05-16 切换）──
+ * 此前是 Linear 风暗色 + OKLCH/HEX 双轨。用户决定 GO 后，整套切换到
+ * Claude 暖色单轨：奶米纸面 + 衬线标题 + 单一铜色重点 + 土系状态色。
+ *
+ * 关键不变量（保证零组件改动）：
+ *   - 所有 CSS 变量名（--bg-canvas / --status-warn / --domain-* / …）原样
+ *     保留。组件 class 不需要任何改动；只需要 token 值变化就完成视觉切换。
+ *   - 3 级字号 / 3 级字重 / 4px 间距栅格 / 3 级圆角 / 2 级阴影都保持。
+ *   - 焦点环 / reduced-motion 全局规则也不变。
+ *
+ * 删除的部分：
+ *   - 不再需要 OKLCH @supports 双轨（暖色 HEX 在所有目标浏览器都正常）。
+ *   - `color-scheme: dark` 改为 `light`。
+ *
+ * 落地路径：
+ *   - 这一次 commit 等同于一次"皮肤切换"——组件不动、token 一换、视觉
+ *     从冷暗工作台变成暖纸创作工坊。
+ *   - 如果不满意可以 `git checkout HEAD~1 -- web/src/styles/tokens.css`
+ *     一键 revert。
+ *
+ * SEMANTIC CATEGORIES（每个 var 都带一行用途注释）：
+ *   - bg-{canvas,sunken,elevated}        页面层级表面（米纸 → 沉降米 → 抬升白）
+ *   - text-{primary,secondary,dim}       文字层级（深墨 → 中墨 → 灰墨）
+ *   - border-{subtle,default}            发丝分隔（烤面包色温柔分割）
+ *   - status-{danger,warn,success,info,neutral}  4 级合规 + 中性（土系）
+ *   - accent-{warm,cool}                 铜色重点 + 板蓝信息
+ *   - domain-<id>                        5 个垂类暖色（视觉权重一致）
+ *   - text-{sm,base,lg}                  仅 3 档字号
+ *   - weight-{regular,medium,bold}       仅 3 档字重
+ *   - leading-{tight,normal}             两档行高
+ *   - space-{1..6,8}                     4px 网格
+ *   - radius-{sm,md,pill}                3 档圆角
+ *   - shadow-{card-hover,overlay}        2 档投影（暖色弱阴影）
+ *   - dur-{fast,base} + ease-out         1 条曲线
+ *   - layout constants                   rail 宽度 / 抽屉宽度
+ */
+
+:root {
+  /* ── Surfaces ─────────────────────────────────────────────────────
+     canvas: 主页面背景（暖米纸）
+     sunken: 输入框 / 代码块 / 沉降井（往暗一档的暖米）
+     elevated: 卡片 / 抽屉 / 弹出层（最接近白） */
+  --bg-canvas: #faf6ef;
+  --bg-sunken: #f3ece0;
+  --bg-elevated: #ffffff;
+
+  /* 创作工坊特有的"轻浅暖底"，用于 hover/选中态的微差别。 */
+  --bg-tinted: #f9f3e8;
+
+  /* ── Text hierarchy（深墨色，永不用纯黑） ─────────────────────────
+     primary 对 canvas 对比度 13.4:1；secondary 6.2:1；dim 3.8:1（均 ≥ AA）。 */
+  --text-primary: #1a1816;
+  --text-secondary: #5b574f;
+  --text-dim: #8e887e;
+
+  /* faint：placeholder / disabled，仅 2.4:1，仅用于装饰性提示。 */
+  --text-faint: #b3ad9f;
+
+  /* ── Borders（发丝分隔，烤面包色） ────────────────────────────────
+     subtle: 卡片 / 列分割。
+     default: hover 与 selected 强调，输入框 idle 描边。 */
+  --border-subtle: #ece4d2;
+  --border-default: #ddd3bd;
+
+  /* 更强的分隔（drawer 边界 / 按钮压下态），少用。 */
+  --border-strong: #c8bca0;
+
+  /* ── Semantic status（土系，4 + 1 中性，驱动合规四级） ────────────
+     danger: block / failed — 红土砖。
+     warn: soften / drift-2 — 琥珀。
+     success: passed / published — 苔藓。
+     info: in-flight / generating — 板蓝灰。
+     neutral: drift weak / pending — 中性灰。 */
+  --status-danger: #b04a3a;
+  --status-warn: #c08850;
+  --status-success: #6a8e6e;
+  --status-info: #6a90a8;
+  --status-neutral: #8e887e;
+
+  /* 状态色的低饱和暖底（≈8–12% 浓度），用于背景填充。 */
+  --status-danger-bg: rgba(176, 74, 58, 0.10);
+  --status-warn-bg: rgba(192, 136, 80, 0.12);
+  --status-success-bg: rgba(106, 142, 110, 0.10);
+  --status-info-bg: rgba(106, 144, 168, 0.10);
+  --status-neutral-bg: rgba(142, 136, 126, 0.08);
+
+  /* ── Accents（除域色外，全局仅这两个） ────────────────────────────
+     warm: Anthropic 铜色——焦点环 / 主 CTA / 当前列强调。≤3 处/屏。
+     cool: 板蓝——链接 / 信息徽标 / 可点击元数据。 */
+  --accent-warm: #cc785c;
+  --accent-warm-soft: #e5a48d;
+  --accent-warm-bg: #f5e2d8;
+  --accent-warm-deep: #a85d44;
+  --accent-cool: #6a90a8;
+  --accent-cool-bg: rgba(106, 144, 168, 0.10);
+
+  /* ── Domain palette（5 个暖色，视觉权重一致） ─────────────────────
+     domain pill / 状态 bar / 列头小计共享这一组色。 */
+  --domain-senior-life: #c87d5a;     /* 赭土 — 银龄温度 */
+  --domain-family-cooking: #8a9555;  /* 橄榄 — 厨房绿 */
+  --domain-retirement-life: #a06ea8; /* 紫梅 — 退休柔光 */
+  --domain-mobile-tutor: #6a90a8;    /* 板蓝 — 数字工具 */
+  --domain-anti-scam: #b0594a;       /* 砖红 — 警示色 */
+
+  /* ── Fonts ──────────────────────────────────────────────────────
+     serif: Source Serif 4（标题专用，注入见 main.ts 的 fonts.css）
+     sans: Inter（正文）
+     mono: JetBrains Mono / SF Mono（数字/状态/键位） */
+  --font-serif: 'Source Serif 4', 'Tiempos Headline', Georgia, 'Songti SC', serif;
+  --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Type scale — 严格 3 档（UIUX §1.2）。加第 4 档算违约。
+     比暗色版本各 +1px：Claude Design 的呼吸比 Linear 大一拍。 */
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+
+  /* Weight scale — 严格 3 档。300/700/800 禁用。 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+
+  /* Line height. */
+  --leading-tight: 1.4;
+  --leading-normal: 1.55;
+
+  /* ── Spacing（4px 栅格，列间距 hard cap 24px） ────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ── Radius（3 档） ───────────────────────────────────────────── */
+  --radius-sm: 4px;     /* 徽标 / 小按钮 / 输入框 */
+  --radius-md: 10px;    /* 卡片 / 抽屉（暖纸比暗色软一点） */
+  --radius-pill: 999px; /* 域 pill / 状态点 */
+
+  /* ── Shadow（暖色弱阴影，远比暗色版本柔） ──────────────────────── */
+  --shadow-card-hover: 0 4px 12px rgba(168, 93, 68, 0.08),
+                       0 1px 3px rgba(26, 24, 22, 0.06);
+  --shadow-overlay: 0 24px 60px rgba(26, 24, 22, 0.12),
+                    0 8px 16px rgba(26, 24, 22, 0.08);
+
+  /* ── Motion（1 条曲线，2 档时长） ──────────────────────────────── */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Layout constants ────────────────────────────────────────── */
+  --rail-width: 60px;
+  --topbar-height: 48px;
+  --kanban-col-w: 288px;
+  --drawer-width-narrow: 440px;
+  --drawer-width-wide: 720px;
+}
+
+/* ── Global element resets that must consume tokens ─────────────── */
+html {
+  color-scheme: light;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.003em;
+}
+
+/* PR 2: 衬线标题——所有 h1/h2/h3 默认走 Source Serif 4。
+   组件如果有特别需求可以局部覆盖回 sans，但默认是 serif，与 Claude Design
+   的"创作工坊"气质对齐。 */
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.mono,
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/**
+ * Global focus-visible ring — 每个组件继承（UIUX §3 "共通约束"）。
+ * 暖色版本：铜色 2px 环 + 2px offset + 3px 铜色 ghost halo，温柔但可见。
+ */
+*:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+/* prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

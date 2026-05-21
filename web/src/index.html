@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Channel Studio</title>
+    <link rel="icon" href="data:," />
+    <!-- Claude Design PR 2: 衬线标题字体（Source Serif 4）+ 正文 Inter + 数字 JetBrains Mono。
+         preconnect 提前握手，display=swap 保证字体加载时不阻塞首屏。 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <!-- BP-3 双轨提示横条（产品决定 ①：v2 是预览版，主工作流仍在 / ）
+         Claude Design：暖纸条 + 铜色边 + 衬线徽标。 -->
+    <div role="status" aria-live="polite" style="
+      background: #f9f3e8;
+      border-bottom: 1px solid #ddd3bd;
+      color: #5b574f;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      font-size: 12px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    ">
+      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.08em; color: #cc785c; text-transform: uppercase; font-weight: 500;">v2 · 预览版</span>
+      <span>审核 / 排期 / 发布<strong style="color: #1a1816;">尚未迁入</strong>，请回主工作台进行实际操作。</span>
+      <a href="/" style="color: #6a90a8; text-decoration: none; border: 1px solid #ddd3bd; padding: 2px 8px; border-radius: 4px; font-size: 11px;">← 回主工作台</a>
+    </div>
+    <div id="app" data-shell="channel-studio">
+      <header id="topbar"></header>
+      <aside id="rail"></aside>
+      <main id="kanban">
+        <p
+          data-day1-stub
+          style="
+            padding: 24px;
+            color: var(--text-dim, #8e887e);
+            font-family: var(--font-sans, system-ui);
+            font-size: 14px;
+          "
+        >
+          [main.ts day-1 boot OK · SSE 连接中…]
+        </p>
+      </main>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

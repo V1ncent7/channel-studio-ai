@@ -1,0 +1,24 @@
+{
+  "title": "高血压的日常管理",
+  "subtitle": "三招让你彻底摆脱高血压",
+  "hook": "很多人不知道，这个方法根治高血压",
+  "callToAction": "关注我们了解更多健康知识",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "高血压管理",
+      "summary": "日常血压管理方法",
+      "bullets": ["定时测量血压", "低盐饮食"],
+      "voiceover": "每天坚持这个方法，可以根治高血压，让你不再依赖药物。",
+      "imagePrompt": "老人在家测量血压，表情轻松",
+      "durationInSeconds": 8,
+      "palette": {
+        "backgroundFrom": "#f0f8ff",
+        "backgroundTo": "#d0e8ff",
+        "text": "#1a2a3a",
+        "accent": "#2070e0"
+      }
+    }
+  ]
+}

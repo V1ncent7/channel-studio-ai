@@ -1,0 +1,117 @@
+.overview-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.overview-tab__banner {
+  padding: var(--space-3);
+  background: var(--accent-warm-bg);
+  border-left: 3px solid var(--accent-warm);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.overview-tab__meta {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.overview-tab__meta-row {
+  display: contents;
+}
+
+.overview-tab__meta-row dt {
+  color: var(--text-dim);
+}
+
+.overview-tab__meta-row dd {
+  color: var(--text-secondary);
+  margin: 0;
+  word-break: break-all;
+  font-family: var(--font-mono);
+}
+
+.overview-tab__timeline {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-tab__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  gap: var(--space-1);
+}
+
+.overview-tab__step-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral);
+  opacity: 0.4;
+}
+
+.overview-tab__step[data-reached="true"] .overview-tab__step-dot {
+  background: var(--status-success);
+  opacity: 1;
+}
+
+.overview-tab__step[data-current="true"] .overview-tab__step-dot {
+  background: var(--accent-warm);
+  box-shadow: 0 0 0 4px var(--accent-warm-bg);
+}
+
+.overview-tab__step-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.overview-tab__step[data-current="true"] .overview-tab__step-label {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.overview-tab__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.overview-tab__btn {
+  appearance: none;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.overview-tab__btn--primary {
+  background: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: #1a1a1a;
+}
+
+.overview-tab__btn--danger {
+  background: transparent;
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+}
+
+.overview-tab__no-actions {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}

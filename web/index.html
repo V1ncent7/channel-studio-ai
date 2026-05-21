@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>Channel Studio · 指挥中心</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/primitives.css" />
+    <link rel="stylesheet" href="/layout.css" />
+    <style>
+      /* ── 总览页专属 compose 区（极简输入 + 高级折叠） ── */
+      .compose {
+        padding: var(--space-5) var(--space-6) var(--space-3);
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-canvas);
+      }
+      .compose__row {
+        display: flex;
+        gap: var(--space-2);
+        max-width: 960px;
+        align-items: stretch;
+      }
+      .compose__input {
+        flex: 1;
+        min-width: 0;
+        background: var(--bg-sunken);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: var(--text-lg);
+        padding: 13px 18px;
+        transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+      }
+      .compose__input::placeholder { color: var(--text-dim); font-weight: var(--weight-regular); }
+      .compose__input:hover { border-color: var(--border-strong); }
+      .compose__input:focus {
+        outline: none;
+        border-color: var(--accent-warm);
+        box-shadow: var(--shadow-focus);
+      }
+      .compose__hint {
+        max-width: 960px;
+        margin: var(--space-2) 0 0;
+        font-size: var(--text-xs);
+        color: var(--text-dim);
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .compose__adv { margin: var(--space-3) 0 0; max-width: 960px; }
+
+      /* Rail 图标 stroke 继承 color */
+      .rail__item svg { width: 18px; height: 18px; }
+
+      /* 顶栏右侧 agent 负载小指示 */
+      .ld {
+        display: inline-flex; align-items: center; gap: var(--space-2);
+        height: 24px; padding: 0 var(--space-3);
+        border-radius: var(--radius-pill);
+        background: var(--bg-elevated);
+        font-family: var(--font-mono); font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+      .ld__dots { display: inline-flex; gap: 3px; }
+      .ld__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+      .ld__dot[data-on="1"] { background: var(--accent-cool); }
+
+      .kanban { padding-bottom: var(--space-8); }
+
+      /* Loading placeholder for Kanban bodies */
+      .kanban__body[data-loading="1"]::after {
+        content: "加载中…";
+        display: block;
+        padding: var(--space-6) var(--space-3);
+        text-align: center;
+        font-size: var(--text-xs);
+        color: var(--text-dim);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- BP-3 双轨提示横条（产品决定 ①：新旧 UI 并存至 S3+S4+S5 完工）-->
+    <div role="status" aria-live="polite" style="
+      background: linear-gradient(90deg, #1a1d28 0%, #161922 100%);
+      border-bottom: 1px solid #2a2f3d;
+      color: #9aa3b3;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      font-size: 12px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    ">
+      <span style="font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.08em; color: #6b7384; text-transform: uppercase;">v1 · 主工作流</span>
+      <span>当前页是<strong style="color: #e6e9ef;">主工作台</strong>，所有审核 / 排期 / 发布功能都在这里。</span>
+      <a href="/app/" style="color: #6366f1; text-decoration: none; border: 1px solid #2a2f3d; padding: 2px 8px; border-radius: 3px; font-size: 11px;">→ v2 预览版（开发中）</a>
+    </div>
+    <div class="app">
+      <!-- ── Rail (64px) ──────────────────────────────── -->
+      <aside class="rail" aria-label="主导航">
+        <div class="rail__brand" title="Channel Studio 指挥中心">CS</div>
+
+        <a class="rail__item" href="/" aria-current="page" data-tooltip="总览" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </a>
+
+        <a class="rail__item" href="/analytics" data-tooltip="数据与分析" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4" height="9" rx="1"/>
+            <rect x="10" y="7" width="4" height="14" rx="1"/>
+            <rect x="17" y="3" width="4" height="18" rx="1"/>
+          </svg>
+        </a>
+
+        <a class="rail__item" href="/schedule" data-tooltip="排期与发布" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M3 10h18"/>
+            <path d="M8 2v4"/>
+            <path d="M16 2v4"/>
+          </svg>
+        </a>
+
+        <div class="rail__spacer"></div>
+
+        <a class="rail__item" href="/editor" data-tooltip="Remotion 编辑器" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M7 10l3 2-3 2"/>
+            <path d="M13 15h4"/>
+          </svg>
+        </a>
+      </aside>
+
+      <!-- ── Topbar ───────────────────────────────────── -->
+      <header class="topbar">
+        <div>
+          <span class="topbar__crumb">总览</span>
+          <span class="topbar__crumb-dim">·</span>
+          <span style="font-size: var(--text-sm); color: var(--text-muted);">
+            热点 <span class="num" data-count="pool" style="color: var(--text-secondary);">0</span> ·
+            在途 <span class="num" data-count="generating" style="color: var(--text-secondary);">0</span> ·
+            待审 <span class="num" data-count="review" style="color: var(--status-ok);">0</span>
+          </span>
+        </div>
+
+        <div class="topbar__actions" style="margin-left: auto; display: flex; gap: var(--space-3); align-items: center;">
+          <label class="field" style="margin: 0; display: flex; align-items: center; gap: var(--space-2);">
+            <span class="field__label" style="margin: 0; white-space: nowrap; color: var(--text-dim); font-size: var(--text-xs);">内容垂类</span>
+            <select id="domain-selector" class="select" style="min-width: 160px;" title="Channel Studio 内容垂类（DomainProfile）"></select>
+          </label>
+          <span id="sse-status" class="topbar__status" data-state="connecting" title="SSE 实时流状态">实时同步</span>
+        </div>
+      </header>
+
+      <!-- ── Main ─────────────────────────────────────── -->
+      <main class="main">
+        <!-- D2: 极简输入 + Advanced 折叠 -->
+        <section class="compose">
+          <div class="compose__row">
+            <input
+              id="compose-idea"
+              class="compose__input"
+              placeholder="输入主题、关键词或爆款链接…"
+              autocomplete="off"
+            />
+            <button class="btn btn--primary btn--lg" data-act="generate">一键生成</button>
+            <button class="btn btn--ghost btn--lg btn--icon" data-act="toggle-adv" data-tooltip="高级选项" data-tooltip-pos="right" aria-label="高级选项">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="compose__hint">
+            <span><kbd class="kbd">⏎</kbd> 一键生成</span>
+            <span><kbd class="kbd">⌘</kbd> <kbd class="kbd">K</kbd> 聚焦输入</span>
+            <span style="color: var(--text-muted);">·</span>
+            <span>当前节气 <span style="color: var(--text-secondary);">谷雨</span></span>
+          </div>
+
+          <details class="adv compose__adv" id="adv-panel">
+            <summary>高级选项（音色、画面、CTA、Tier、节气、去重）</summary>
+            <div class="adv__body">
+              <div class="grid-3">
+                <label class="field">
+                  <span class="field__label">音色倾向</span>
+                  <select class="select">
+                    <option>知性女声 · 40–50</option>
+                    <option>解说小明 · 中青年男</option>
+                    <option>渊博小叔 · 60+</option>
+                    <option>贴心女声 · 30+</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field__label">画面留白率</span>
+                  <select class="select">
+                    <option>标准 30%</option>
+                    <option>疏朗 50%</option>
+                    <option>饱满 15%</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field__label">CTA 强度</span>
+                  <select class="select">
+                    <option>自然引导</option>
+                    <option>明确召唤</option>
+                    <option>克制</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-3" style="margin-top: var(--space-3);">
+                <label class="field">
+                  <span class="field__label">优先级 Tier</span>
+                  <div class="segmented" style="width: fit-content;">
+                    <button class="segmented__item" aria-selected="false">B</button>
+                    <button class="segmented__item" aria-selected="true">A</button>
+                    <button class="segmented__item" aria-selected="false">S</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field__label">节气锚点</span>
+                  <select class="select">
+                    <option>自动（当前：谷雨）</option>
+                    <option>不用节气</option>
+                    <option>手动指定…</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field__label">主题去重</span>
+                  <label class="check-row">
+                    <input type="checkbox" class="checkbox" checked />
+                    <span>避免与近 30 条重题</span>
+                  </label>
+                </label>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- ── Kanban (4 列) ──────────────────────────── -->
+        <div class="kanban">
+          <section class="kanban__col" data-col="pool">
+            <header class="kanban__head">
+              <div class="kanban__head-left">
+                <span class="kanban__title">热点池</span>
+                <span class="badge">0</span>
+              </div>
+              <button class="btn btn--subtle btn--xs" id="btn-suggest-ai" data-tooltip="基于 patterns-latest.json 生成 5 条候选选题" data-tooltip-pos="right">
+                ✨ AI 建议
+              </button>
+            </header>
+            <div class="kanban__body" data-loading="1"></div>
+          </section>
+
+          <section class="kanban__col" data-col="generating">
+            <header class="kanban__head">
+              <div class="kanban__head-left">
+                <span class="kanban__title">生成管线</span>
+                <span class="badge">0</span>
+              </div>
+              <span style="font-size: var(--text-xs); color: var(--text-dim); font-family: var(--font-mono);">排队 + 生成</span>
+            </header>
+            <div class="kanban__body" data-loading="1"></div>
+          </section>
+
+          <section class="kanban__col" data-col="review">
+            <header class="kanban__head">
+              <div class="kanban__head-left">
+                <span class="kanban__title">待审核</span>
+                <span class="badge badge--accent">0</span>
+              </div>
+              <span style="font-size: var(--text-xs); color: var(--text-dim); font-family: var(--font-mono);">请处理</span>
+            </header>
+            <div class="kanban__body" data-loading="1"></div>
+          </section>
+
+          <section class="kanban__col" data-col="queue">
+            <header class="kanban__head">
+              <div class="kanban__head-left">
+                <span class="kanban__title">发布排期</span>
+                <span class="badge">0</span>
+              </div>
+              <a href="/schedule" class="btn btn--subtle btn--xs" style="text-decoration: none;">查看日历 →</a>
+            </header>
+            <div class="kanban__body" data-loading="1"></div>
+          </section>
+
+          <section class="kanban__col" data-col="failed">
+            <header class="kanban__head">
+              <div class="kanban__head-left">
+                <span class="kanban__title">异常</span>
+                <span class="badge" data-kind="failed">0</span>
+              </div>
+              <button class="btn btn--subtle btn--xs" id="btn-clear-failed" type="button" title="清除所有已超过 24 小时的失败记录">清理陈旧</button>
+            </header>
+            <div class="kanban__body" data-loading="1"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ── Drawer: 任务/选题详情 ────────────────────── -->
+    <dialog id="drawer-detail" class="drawer drawer--wide">
+      <div class="drawer__inner">
+        <header class="drawer__head">
+          <div style="min-width: 0;">
+            <h3 class="drawer__title" style="margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">详情</h3>
+            <div class="drawer__head-sub drawer__sub" style="margin-top: 4px;">—</div>
+          </div>
+          <button class="btn btn--subtle btn--icon btn--sm" data-act="close" aria-label="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div class="drawer__body"></div>
+        <footer class="drawer__foot"></footer>
+      </div>
+    </dialog>
+
+    <script type="module" src="/dashboard.js"></script>
+    <script type="module" src="/domain-selector.js"></script>
+  </body>
+</html>

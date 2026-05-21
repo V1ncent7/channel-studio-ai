@@ -1,0 +1,83 @@
+/**
+ * StatusDot styles — UIUX §7 colour mapping in CSS, not TS.
+ *
+ * Colour mapping (per UIUX §7 table):
+ *   - pending / queued        → text-dim
+ *   - running / generating    → accent-cool (with pulse)
+ *   - plan_ready / review_ready → status-warn (waiting on human)
+ *   - succeeded / scheduled / publishing / published → status-success
+ *   - failed / cancelled      → status-danger
+ *
+ * Pulse animation: opacity-only (compositor-friendly), 1.6s cycle.
+ * No scale change because UIUX §7 says "scale 0.9->1.0 + opacity 0.5->1.0,
+ * 不变形" — we honour the opacity but skip the scale to match the
+ * already-shipped reduced-motion baseline (no transform-thrash either).
+ */
+
+.status-dot {
+  display: inline-block;
+  border-radius: var(--radius-pill);
+  background: var(--text-dim);
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.status-dot[data-size="sm"] {
+  width: 6px;
+  height: 6px;
+}
+
+.status-dot[data-size="md"] {
+  width: 8px;
+  height: 8px;
+}
+
+.status-dot[data-state="pending"],
+.status-dot[data-state="queued"] {
+  background: var(--text-dim);
+}
+
+.status-dot[data-state="running"],
+.status-dot[data-state="generating"],
+.status-dot[data-state="publishing"] {
+  background: var(--accent-cool);
+}
+
+.status-dot[data-state="plan_ready"],
+.status-dot[data-state="review_ready"] {
+  background: var(--status-warn);
+}
+
+.status-dot[data-state="succeeded"],
+.status-dot[data-state="scheduled"],
+.status-dot[data-state="published"] {
+  background: var(--status-success);
+}
+
+.status-dot[data-state="failed"],
+.status-dot[data-state="cancelled"] {
+  background: var(--status-danger);
+}
+
+@keyframes status-dot-pulse {
+  0% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+.status-dot[data-pulse="true"] {
+  animation: status-dot-pulse 1.6s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot[data-pulse="true"] {
+    animation: none;
+    opacity: 1;
+  }
+}

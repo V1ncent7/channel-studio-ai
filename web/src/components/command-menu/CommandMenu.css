@@ -1,0 +1,185 @@
+/**
+ * CommandMenu — ⌘-K palette styling.
+ *
+ * Visual goals (Claude Design):
+ *   - Overlay: warm scrim + slight blur so the panel feels lifted off paper
+ *   - Panel: cream-elevated card, generous radius, copper focus ring
+ *   - Rows: tight 32px lines (workspace density), hover/selected
+ *     differentiated by warm tint, kbd hint right-aligned mono
+ *   - Footer: subtle hairline above + mono key hints
+ */
+
+.command-menu__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 24, 22, 0.32);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  animation: cmFade var(--dur-fast) var(--ease-out);
+}
+
+@keyframes cmFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.command-menu__panel {
+  width: min(640px, 92vw);
+  max-height: 64vh;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: cmSlide var(--dur-base) var(--ease-out);
+}
+
+@keyframes cmSlide {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.command-menu__input {
+  width: 100%;
+  padding: 14px var(--space-4);
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--text-primary);
+  letter-spacing: -0.003em;
+  outline: none;
+}
+.command-menu__input::placeholder {
+  color: var(--text-faint);
+}
+.command-menu__input:focus {
+  /* Outline already handled by global focus-visible; suppress here so
+     we don't get a double-ring under the panel border. */
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--accent-warm);
+  border-bottom-color: var(--accent-warm);
+}
+
+.command-menu__list {
+  overflow-y: auto;
+  flex: 1;
+  padding: var(--space-2) 0;
+  scroll-behavior: smooth;
+}
+
+.command-menu__group-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: var(--space-2) var(--space-4) 4px;
+}
+.command-menu__group-label:not(:first-child) {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
+
+.command-menu__row {
+  /* Reset native button chrome. */
+  appearance: none;
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+
+  /* Layout: label grows, hint + kbd right-aligned. */
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 8px var(--space-4);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.command-menu__row:hover {
+  background: var(--bg-tinted);
+}
+.command-menu__row[data-selected="true"] {
+  background: var(--accent-warm-bg);
+  color: var(--text-primary);
+}
+.command-menu__row[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 2px;
+  height: 18px;
+  background: var(--accent-warm);
+  border-radius: var(--radius-pill);
+  margin-left: -8px;
+}
+.command-menu__row { position: relative; }
+
+.command-menu__row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-menu__row-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.command-menu__row-kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  background: var(--bg-canvas);
+  flex-shrink: 0;
+}
+
+.command-menu__empty {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.command-menu__foot {
+  display: flex;
+  gap: var(--space-4);
+  padding: 8px var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--bg-canvas);
+}
+
+.command-menu__foot kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  margin-right: 4px;
+}

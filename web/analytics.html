@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>Channel Studio · 数据与分析</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/primitives.css" />
+    <link rel="stylesheet" href="/layout.css" />
+    <style>
+      .rail__item svg { width: 18px; height: 18px; }
+
+      /* 留存漏斗条 —— 每桶一条，宽度 = 保留率 */
+      .funnel { display: flex; flex-direction: column; gap: var(--space-2); }
+      .funnel__row { display: grid; grid-template-columns: 48px 1fr 72px; gap: var(--space-3); align-items: center; }
+      .funnel__label { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+      .funnel__bar {
+        height: 26px; background: var(--bg-sunken); border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm); position: relative; overflow: hidden;
+      }
+      .funnel__fill {
+        height: 100%; background: linear-gradient(90deg, var(--state-generating) 0%, var(--accent-cool) 100%);
+        border-right: 2px solid var(--accent-cool); border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        transition: width var(--dur-slow) var(--ease-out);
+      }
+      .funnel__drop { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--status-err); }
+      .funnel__val { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-secondary); text-align: right; }
+
+      /* Pattern 频率对比条（Top vs Bottom） */
+      .freq { display: grid; grid-template-columns: 48px 1fr 56px; gap: var(--space-2); align-items: center; font-size: var(--text-xs); }
+      .freq__label { color: var(--text-muted); font-family: var(--font-mono); }
+      .freq__track { height: 10px; background: var(--bg-sunken); border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); position: relative; overflow: hidden; }
+      .freq__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); }
+      .freq__fill--top { background: var(--status-ok); }
+      .freq__fill--bottom { background: var(--state-pending); }
+      .freq__pct { font-family: var(--font-mono); color: var(--text-secondary); text-align: right; }
+
+      /* Action 卡片 —— checkbox 勾选 = applied */
+      .action-row {
+        display: grid; grid-template-columns: 22px 1fr auto;
+        gap: var(--space-3); align-items: start;
+        padding: var(--space-3) var(--space-4);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-left: 3px solid var(--state-pending);
+        border-radius: var(--radius-sm);
+        transition: border-color var(--dur-fast), background var(--dur-fast);
+      }
+      .action-row[data-status="applied"]   { border-left-color: var(--status-ok); background: rgba(78, 187, 122, 0.06); }
+      .action-row[data-status="dismissed"] { border-left-color: var(--status-err); opacity: 0.55; }
+      .action-row[data-status="proposed"]  { border-left-color: var(--accent-warm); }
+
+      .action-row__body { min-width: 0; }
+      .action-row__head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: 4px; flex-wrap: wrap; }
+      .action-row__op { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent-cool); padding: 2px 6px; background: var(--accent-cool-bg); border-radius: var(--radius-xs); }
+      .action-row__rationale { font-size: var(--text-sm); color: var(--text-primary); line-height: var(--leading-relaxed); }
+      .action-row__meta { font-size: var(--text-xs); color: var(--text-muted); margin-top: 6px; font-family: var(--font-mono); }
+      .action-row__actions { display: flex; gap: 6px; align-items: center; }
+
+      .top-bot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+      .vid-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--space-3); align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--text-sm); }
+      .vid-row:last-child { border-bottom: none; }
+      .vid-row__title { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .vid-row__compl { font-family: var(--font-mono); color: var(--text-muted); font-size: var(--text-xs); }
+      .vid-row__views { font-family: var(--font-mono); color: var(--text-muted); font-size: var(--text-xs); }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" aria-label="主导航">
+        <div class="rail__brand" title="Channel Studio 指挥中心">CS</div>
+        <a class="rail__item" href="/" data-tooltip="总览" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </a>
+        <a class="rail__item" href="/analytics" aria-current="page" data-tooltip="数据与分析" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/>
+            <rect x="17" y="3" width="4" height="18" rx="1"/>
+          </svg>
+        </a>
+        <a class="rail__item" href="/schedule" data-tooltip="排期与发布" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/>
+          </svg>
+        </a>
+        <div class="rail__spacer"></div>
+        <a class="rail__item" href="/editor" data-tooltip="Remotion 编辑器" data-tooltip-pos="right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2"/><path d="M13 15h4"/>
+          </svg>
+        </a>
+      </aside>
+
+      <header class="topbar">
+        <div>
+          <span class="topbar__crumb">数据与分析</span>
+          <span class="topbar__crumb-dim">·</span>
+          <span id="analytics-sub" style="font-size: var(--text-sm); color: var(--text-muted); font-family: var(--font-mono);">加载中…</span>
+        </div>
+        <div class="topbar__actions" style="margin-left: auto; display: flex; gap: var(--space-3); align-items: center;">
+          <label class="field" style="margin: 0; display: flex; align-items: center; gap: var(--space-2);">
+            <span class="field__label" style="margin: 0; white-space: nowrap; color: var(--text-dim); font-size: var(--text-xs);">内容垂类</span>
+            <select id="domain-selector" class="select" style="min-width: 160px;" title="Channel Studio 内容垂类（DomainProfile）"></select>
+          </label>
+          <span id="sse-status" class="topbar__status" data-state="connecting">实时同步</span>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="main__inner" style="max-width: 1320px;">
+          <div class="page-head">
+            <div>
+              <h1 class="page-head__title">数据与分析</h1>
+              <div class="page-head__sub" id="snapshot-meta">—</div>
+            </div>
+            <div class="page-head__actions" style="display: flex; gap: var(--space-2);">
+              <button class="btn btn--ghost btn--sm" id="btn-scrape" title="从视频号后台拉取最新 feed 数据（与发布共用 .auth/wechat 登录）">📡 抓取最新</button>
+              <button class="btn btn--ghost btn--sm" id="btn-refresh" title="基于现有 raw 数据重跑分析">🔁 重算分析</button>
+              <div class="dropdown" style="position: relative;">
+                <button class="btn btn--ghost btn--sm" id="btn-download" title="下载分析数据(CSV/JSON/Markdown)">⬇ 下载数据 ▾</button>
+                <div id="download-menu" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-default); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); padding: 6px; min-width: 260px; z-index: 100;">
+                  <a class="dropdown__item" style="display: block; padding: 10px 14px; color: var(--text-primary); text-decoration: none; border-radius: 6px; font-size: 14px;" href="/api/analytics/download?type=all-videos&format=csv" download>📊 19 条视频·CSV<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Excel 可直接打开</div></a>
+                  <a class="dropdown__item" style="display: block; padding: 10px 14px; color: var(--text-primary); text-decoration: none; border-radius: 6px; font-size: 14px;" href="/api/analytics/download?type=all-videos&format=json" download>📋 19 条视频·JSON<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">结构化,适合写脚本</div></a>
+                  <a class="dropdown__item" style="display: block; padding: 10px 14px; color: var(--text-primary); text-decoration: none; border-radius: 6px; font-size: 14px;" href="/api/analytics/download?type=snapshot" download>🗂 完整快照·JSON<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">含诊断 + 模式 + 覆盖层</div></a>
+                  <a class="dropdown__item" style="display: block; padding: 10px 14px; color: var(--text-primary); text-decoration: none; border-radius: 6px; font-size: 14px;" href="/api/analytics/download?type=brief" download>📝 运营简报·Markdown<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">当天的中文总结</div></a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 抓取进度实时日志面板（默认隐藏，SSE 有消息时自动展开） -->
+          <section id="scrape-panel" class="card" style="margin-bottom: var(--space-4); display: none;">
+            <header class="card__head">
+              <h3 class="card__title">抓取进度</h3>
+              <span class="card__sub" id="scrape-panel-sub">—</span>
+              <div style="margin-left: auto; display: flex; gap: var(--space-2);">
+                <button class="btn btn--ghost btn--xs" id="scrape-panel-clear" type="button">清空</button>
+                <button class="btn btn--ghost btn--xs" id="scrape-panel-cancel" type="button" style="display:none;">取消抓取</button>
+                <button class="btn btn--ghost btn--xs" id="scrape-panel-close" type="button">收起</button>
+              </div>
+            </header>
+            <!-- 高亮横幅：当日志提示需要扫码时显示 -->
+            <div id="scrape-login-banner" style="display: none; padding: var(--space-3) var(--space-4); background: var(--accent-warm-bg); border-bottom: 1px solid var(--accent-warm-border); color: var(--accent-warm); font-size: var(--text-sm); line-height: var(--leading-normal);">
+              🔔 <strong>需要扫码登录</strong> — 请查看屏幕上弹出的 Chrome 窗口，用手机"视频号助手"扫码。<br>
+              <span style="font-size: var(--text-xs); color: var(--text-muted);">扫完这一次后，<code>.auth/wechat/</code> 会保存 Cookie，下次抓取/发布都不再需要扫码。</span>
+            </div>
+            <pre id="scrape-log" style="margin: 0; padding: var(--space-3) var(--space-4); max-height: 280px; overflow-y: auto; background: var(--bg-sunken); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); white-space: pre-wrap; word-break: break-word; border-radius: 0 0 var(--radius-md) var(--radius-md);"></pre>
+          </section>
+
+          <!-- ── Funnel ───────────────────────── -->
+          <section class="card" style="margin-bottom: var(--space-4);">
+            <header class="card__head">
+              <h3 class="card__title">留存漏斗（5 桶分位）</h3>
+              <span class="card__sub" id="funnel-sub">—</span>
+            </header>
+            <div class="grid-5" style="margin-bottom: var(--space-4);" id="metric-grid"></div>
+            <div class="funnel" id="funnel-chart"></div>
+          </section>
+
+          <!-- ── Top / Bottom 视频 ──────────────── -->
+          <section class="card" style="margin-bottom: var(--space-4);">
+            <header class="card__head">
+              <h3 class="card__title">Top / Bottom 视频对比</h3>
+              <span class="card__sub" id="topbot-sub">—</span>
+            </header>
+            <div class="top-bot">
+              <div>
+                <div class="label-eyebrow" style="margin-bottom: 8px; color: var(--status-ok);">Top 3 · 完播率</div>
+                <div id="top-list"></div>
+              </div>
+              <div>
+                <div class="label-eyebrow" style="margin-bottom: 8px; color: var(--status-err);">Bottom 3 · 完播率</div>
+                <div id="bottom-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── 全部视频（可点击查看详情） ─────── -->
+          <section class="card" style="margin-bottom: var(--space-4);">
+            <header class="card__head">
+              <h3 class="card__title">全部视频</h3>
+              <span class="card__sub" id="all-videos-sub">点击任意一行查看逐桶留存曲线与归因</span>
+            </header>
+            <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-3); padding: 0 var(--space-4);">
+              <select id="video-sort" class="select select--sm" style="width: 180px;">
+                <option value="completion-desc">按完播率 ↓</option>
+                <option value="completion-asc">按完播率 ↑</option>
+                <option value="views-desc">按观看数 ↓</option>
+                <option value="published-desc">按发布时间 ↓</option>
+                <option value="skip-desc">按跳出率 ↓</option>
+              </select>
+              <input id="video-search" class="input input--sm" style="flex: 1;" placeholder="搜索标题或 feedId…" />
+            </div>
+            <div id="all-videos-table" style="border-top: 1px solid var(--border-subtle);"></div>
+          </section>
+
+          <!-- 单视频详情抽屉 -->
+          <dialog id="video-detail-dlg" class="drawer drawer--wide">
+            <header class="drawer__head">
+              <h2 class="drawer__title" id="vd-title">视频详情</h2>
+              <div style="display: flex; gap: var(--space-2); margin-left: auto;">
+                <a id="vd-download-csv" class="btn btn--ghost btn--sm" href="#" download title="下载此视频的 metrics + 留存桶 CSV">⬇ CSV</a>
+                <a id="vd-download-json" class="btn btn--ghost btn--sm" href="#" download title="下载此视频的完整诊断 JSON">⬇ JSON</a>
+                <button class="btn btn--ghost btn--sm" id="vd-close" type="button">关闭</button>
+              </div>
+            </header>
+            <div class="drawer__body" id="vd-body"></div>
+          </dialog>
+
+          <!-- ── Patterns ─────────────────────── -->
+          <section class="card" style="margin-bottom: var(--space-4);">
+            <header class="card__head">
+              <h3 class="card__title">模式发现</h3>
+              <span class="card__sub" id="patterns-sub">—</span>
+            </header>
+            <div id="patterns-list" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+          </section>
+
+          <!-- ── Actions ──────────────────────── -->
+          <section class="card" style="margin-bottom: var(--space-6);">
+            <header class="card__head">
+              <div>
+                <h3 class="card__title">行动清单 · 闭环自优化</h3>
+                <div class="card__sub" id="actions-sub">勾选即写回 overlay.json，下次 plan 生成自动应用</div>
+              </div>
+              <span id="actions-count" style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono);">—</span>
+            </header>
+            <div id="actions-list" style="display: flex; flex-direction: column; gap: var(--space-2);"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/analytics.js"></script>
+    <script type="module" src="/domain-selector.js"></script>
+  </body>
+</html>

@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Channel Studio · 产品断点审计报告</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0d0f14;
+      --bg-sunken: #0a0c11;
+      --bg-elevated: #161922;
+      --bg-card: #11141c;
+      --text-primary: #e6e9ef;
+      --text-secondary: #9aa3b3;
+      --text-dim: #6b7384;
+      --border-subtle: #1d212c;
+      --border-default: #262c3a;
+      --status-danger: #ef4444;
+      --status-warn: #f59e0b;
+      --status-success: #10b981;
+      --status-info: #3b82f6;
+      --accent-warm: #ea580c;
+      --accent-cool: #6366f1;
+      --domain-senior: #d97757;
+      --domain-cooking: #65a30d;
+      --domain-retire: #a855f7;
+      --domain-mobile: #0ea5e9;
+      --domain-scam: #dc2626;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 32px 96px;
+    }
+    .hero {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 32px;
+      margin-bottom: 40px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-primary);
+    }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    .lede { font-size: 16px; color: var(--text-primary); }
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-elevated);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--text-primary);
+    }
+    pre {
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      color: var(--text-primary);
+    }
+    a { color: var(--accent-cool); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* TL;DR card */
+    .summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-left: 3px solid var(--accent-warm);
+      padding: 20px 24px;
+      border-radius: 6px;
+      margin-bottom: 32px;
+    }
+    .summary h3 {
+      margin-top: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Health dashboard */
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .health-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 16px;
+      border-radius: 6px;
+    }
+    .health-card__label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .health-card__value {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      margin-top: 6px;
+      color: var(--text-primary);
+    }
+    .health-card__delta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .health-card--green { border-left: 3px solid var(--status-success); }
+    .health-card--amber { border-left: 3px solid var(--status-warn); }
+    .health-card--red { border-left: 3px solid var(--status-danger); }
+    .health-card--red .health-card__value { color: var(--status-danger); }
+    .health-card--amber .health-card__value { color: var(--status-warn); }
+    .health-card--green .health-card__value { color: var(--status-success); }
+
+    /* Journey map */
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .journey-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--text-dim);
+      padding: 12px;
+      border-radius: 4px;
+      position: relative;
+    }
+    .journey-step--ok { border-top-color: var(--status-success); }
+    .journey-step--warn { border-top-color: var(--status-warn); }
+    .journey-step--broken { border-top-color: var(--status-danger); }
+    .journey-step__num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+    .journey-step__title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 6px 0 4px;
+    }
+    .journey-step__state {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .journey-step__state--broken { color: var(--status-danger); }
+    .journey-step__state--warn { color: var(--status-warn); }
+    .journey-step__state--ok { color: var(--status-success); }
+
+    /* Breakpoint cards */
+    .bp {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .bp__head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .bp__id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .bp__title {
+      font-size: 16px;
+      font-weight: 600;
+      flex: 1;
+      min-width: 240px;
+    }
+    .bp__sev {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+    .bp__sev--critical { background: rgba(239, 68, 68, 0.16); color: var(--status-danger); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .bp__sev--high     { background: rgba(245, 158, 11, 0.14); color: var(--status-warn); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .bp__sev--med      { background: rgba(99, 102, 241, 0.14); color: var(--accent-cool); border: 1px solid rgba(99, 102, 241, 0.35); }
+    .bp__sev--low      { background: rgba(154, 163, 179, 0.12); color: var(--text-secondary); border: 1px solid var(--border-default); }
+    .bp__row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 16px;
+      margin: 10px 0;
+      align-items: start;
+    }
+    .bp__label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding-top: 2px;
+    }
+    .bp__body { color: var(--text-secondary); }
+    .bp__body strong { color: var(--text-primary); font-weight: 600; }
+    .bp__body em.user { color: var(--accent-warm); font-style: normal; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    td.num { font-family: var(--font-mono); }
+    td.green { color: var(--status-success); }
+    td.amber { color: var(--status-warn); }
+    td.red { color: var(--status-danger); }
+
+    /* Recommendation list */
+    .rec-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .rec-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 60px 1fr 80px;
+      gap: 16px;
+      align-items: baseline;
+    }
+    .rec-list li:last-child { border-bottom: none; }
+    .rec-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .rec-cost {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+    .pill--ok { background: rgba(16, 185, 129, 0.12); color: var(--status-success); }
+    .pill--warn { background: rgba(245, 158, 11, 0.12); color: var(--status-warn); }
+    .pill--bad { background: rgba(239, 68, 68, 0.12); color: var(--status-danger); }
+
+    /* Sidebar callout */
+    .callout {
+      background: var(--bg-sunken);
+      border-left: 2px solid var(--accent-cool);
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .callout strong { color: var(--text-primary); }
+
+    @media (max-width: 720px) {
+      main { padding: 24px 16px; }
+      .health-grid { grid-template-columns: repeat(2, 1fr); }
+      .journey { grid-template-columns: repeat(1, 1fr); }
+      .rec-list li { grid-template-columns: 1fr; gap: 4px; }
+      .rec-cost { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <div class="hero">
+    <div class="eyebrow">Channel Studio · 产品断点审计 · 2026-05-14</div>
+    <h1>项目当前状态与用户视角的修复建议</h1>
+    <p class="lede">这份报告从产品 + 实际使用者的角度，审计 Channel Studio v0.2 多垂类短视频工作台，定位用户旅程中真实存在的断点（不是工程债），并按可执行度给出修复建议。</p>
+  </div>
+
+  <div class="summary">
+    <h3>TL;DR · 一页摘要</h3>
+    <p style="color:var(--text-primary)">工程基建非常扎实（<strong>567/567 测试全绿</strong>，<strong>0 TSC 错</strong>，文档矩阵 15 份 + 多 Agent 协调流程完整），但产品交付端有 <strong>3 个一类断点</strong>必须立即处理：</p>
+    <ul style="color:var(--text-secondary); margin:8px 0 0 0; padding-left:20px">
+      <li><strong>产线生成失败率 69%</strong>（数据库 13 条中 9 条 failed），主因是<strong>服务器重启即雪崩</strong>——所有进行中的任务无法续跑，3 次重试用尽即死</li>
+      <li><strong>发布闭环为 0</strong>——4 条 ready、0 条 scheduled / publishing / published——意味着没有一条视频真正走完了流水线</li>
+      <li><strong>新 UI 壳（<code>/app/</code>）和旧 UI（<code>/</code>）并存且未告知用户该用哪一个</strong>，运营会瞎点</li>
+    </ul>
+    <p style="margin-top:14px; color:var(--text-primary)">建议先按 <a href="#立即-72h">「立即执行 · 72h 清单」</a>修这三件，再回到 SPRINT-PLAN 推进 S3（审核抽屉）+ S5（AI 进度可视化）。</p>
+  </div>
+
+  <h2>1. 项目健康度仪表板</h2>
+  <div class="health-grid">
+    <div class="health-card health-card--green">
+      <div class="health-card__label">工程质量</div>
+      <div class="health-card__value">567</div>
+      <div class="health-card__delta">测试全绿 / 0 TSC 错</div>
+    </div>
+    <div class="health-card health-card--green">
+      <div class="health-card__label">文档完备</div>
+      <div class="health-card__value">15</div>
+      <div class="health-card__delta">PM / UI-UX / ARCH / Plan / Test / Compliance 全覆盖</div>
+    </div>
+    <div class="health-card health-card--red">
+      <div class="health-card__label">产线失败率</div>
+      <div class="health-card__value">69%</div>
+      <div class="health-card__delta">9 of 13 entries failed</div>
+    </div>
+    <div class="health-card health-card--red">
+      <div class="health-card__label">发布完成数</div>
+      <div class="health-card__value">0</div>
+      <div class="health-card__delta">无 published 状态记录</div>
+    </div>
+    <div class="health-card health-card--amber">
+      <div class="health-card__label">UI 双轨</div>
+      <div class="health-card__value">2</div>
+      <div class="health-card__delta">/  与  /app/  并存未切换</div>
+    </div>
+    <div class="health-card health-card--amber">
+      <div class="health-card__label">核心交互缺口</div>
+      <div class="health-card__value">3</div>
+      <div class="health-card__delta">SplitDrawer / ProgressSkeleton / ⌘-K 未实现</div>
+    </div>
+    <div class="health-card health-card--green">
+      <div class="health-card__label">已构建 Bundle</div>
+      <div class="health-card__value">13</div>
+      <div class="health-card__delta">资产生成正常，只是没人按"发布"</div>
+    </div>
+    <div class="health-card health-card--green">
+      <div class="health-card__label">域内合规规则</div>
+      <div class="health-card__value">5×</div>
+      <div class="health-card__delta">platform-wechat + 5 域增量已分层</div>
+    </div>
+  </div>
+  <p>横轴解读：<strong>底层质量很高（绿）</strong>、<strong>中间层产线断流（红）</strong>、<strong>上层用户交互未完工（黄）</strong>。换句话说——发动机做得很精致，传动轴还没装好。</p>
+
+  <h2>2. 用户旅程地图与断点位置</h2>
+  <p>把一个运营者的一天拆成 5 步，每步标上当前实际状态：</p>
+  <div class="journey">
+    <div class="journey-step journey-step--warn">
+      <div class="journey-step__num">STEP 1</div>
+      <div class="journey-step__title">选题</div>
+      <div class="journey-step__state journey-step__state--warn">部分可用</div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px">热点池有数据；AI 建议仅 senior-life / family-cooking 启用</div>
+    </div>
+    <div class="journey-step journey-step--broken">
+      <div class="journey-step__num">STEP 2</div>
+      <div class="journey-step__title">生成</div>
+      <div class="journey-step__state journey-step__state--broken">中断率高</div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px">服务器一重启就死 + 黑盒等 30-120s 不知发生了什么</div>
+    </div>
+    <div class="journey-step journey-step--broken">
+      <div class="journey-step__num">STEP 3</div>
+      <div class="journey-step__title">审核</div>
+      <div class="journey-step__state journey-step__state--broken">关键页缺失</div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px">SplitDrawer (S3 sprint) 还没做；ready 状态卡片打开后没下一步</div>
+    </div>
+    <div class="journey-step journey-step--warn">
+      <div class="journey-step__num">STEP 4</div>
+      <div class="journey-step__title">排期</div>
+      <div class="journey-step__state journey-step__state--warn">老页面 + 缺联动</div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px">/schedule 是老 HTML，没有顶栏域选择器 → 切域后状态不同步</div>
+    </div>
+    <div class="journey-step journey-step--broken">
+      <div class="journey-step__num">STEP 5</div>
+      <div class="journey-step__title">发布</div>
+      <div class="journey-step__state journey-step__state--broken">闭环为 0</div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:6px">数据库 0 条 published；浏览器自动化崩过；retry=3 死局无人工出口</div>
+    </div>
+  </div>
+  <p style="font-size:12px; color:var(--text-dim)">五个阶段里 <strong style="color:var(--status-danger)">3 个红</strong>、<strong style="color:var(--status-warn)">2 个黄</strong>、<strong style="color:var(--status-success)">0 个绿</strong>——任何一个用户都走不完一条完整的产品旅程。</p>
+
+  <h2>3. 一类断点（CRITICAL · 立即处理）</h2>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-1</span>
+      <h3 class="bp__title" style="margin:0">服务器重启 = 任务雪崩，产线无法跨越运维操作</h3>
+      <span class="bp__sev bp__sev--critical">Critical</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">数据库 9 条 failed entry 中 <strong>7 条的 <code>failure_reason</code> 写着「服务器重启中断」</strong>，且全部 <code>retry_count = 3</code>（即重试次数耗尽变死局）。其中包括「测试只读模式拦截」这条 4 月份的测试数据——意味着 <strong>一个月没人能成功生成一条视频</strong>。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"我下班关电脑，第二天发现 5 条任务全死了，重跑也只能跑 3 次"</em>——这是运营每天发生的事</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">根因</div>
+      <div class="bp__body">任务进程内存中，没有持久化中间态；服务器重启时 reconcile 阶段把它们一刀切为 failed；retry 计数器对"非任务错误而是基础设施错误"不区分。<code>schedule_state_log</code> 没有把"基础设施失败"与"内容失败"分类。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P0（1 天）</strong>：reconcile 时区分两类失败——基础设施失败（重启 / 网络）走"恢复队列"自动重跑；内容失败（LLM 拒绝、合规拦截）走 failed；retry 计数器只对内容失败 +1。<br />
+        <strong>P0（半天）</strong>：UI 上把 9 条死局批量"复活"按钮加上；现在只能逐条手工删除。<br />
+        <strong>P1（中期）</strong>：任务中间态写到 <code>data/job-state/</code>，进程崩了能从最近 checkpoint 续跑（plan 已存 → 跳到 assets；assets 已存 → 跳到 render）。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-2</span>
+      <h3 class="bp__title" style="margin:0">发布闭环为 0：13 个 bundle 没一个真的发出去了</h3>
+      <span class="bp__sev bp__sev--critical">Critical</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">
+        <code>out/publish/</code> 下有 <strong>13 个 manifest.json</strong>（说明物料包构建完整），但 <code>schedule_entries</code> 表里 <strong>scheduled / publishing / published 状态各 0 条</strong>。失败日志显示 <code>browserType.launchPersistentContext: Target page, context or browser has been closed</code> ——半自动 Playwright 发布在某个时间点崩了之后就再没用过。
+      </div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"我审了一条，按了排期，但下午回来看微信视频号上没动静——这条到底发了没？"</em></div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">根因</div>
+      <div class="bp__body">三件事叠加：(a) 半自动发布的 Playwright 上下文崩溃后没有重新拉起；(b) 微信端真实发布动作没有"已发布"的回写机制（依赖人工点"标记已发布"）；(c) <code>publish.js</code> 老页面 + 新 SPA 还没接入发布 tab——发布功能现在<strong>事实上是僵尸功能</strong>。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P0（半天）</strong>：UI 把发布失败的几条暴露给用户，提供「打开物料包目录」+「手工发布完成后标记已发布」两个一键按钮；不要继续假装它能自动跑。<br />
+        <strong>P1（2 天）</strong>：S3 SplitDrawer 上线时，把发布 tab 做成<strong>"半手工 + 检查清单"</strong>的形态——封面/标题/标签/简介/视频文件路径 5 个字段一键复制到剪贴板，用户在浏览器粘到视频号即可。比当前 Playwright 自动化更稳。<br />
+        <strong>P2</strong>：如果坚持自动化，把 Playwright 包到独立进程 + 健康检查重启策略，但<strong>不推荐</strong>，因为视频号会变 UI 防止自动化。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-3</span>
+      <h3 class="bp__title" style="margin:0">两个 UI 并存：<code>/</code> 和 <code>/app/</code> 都活着但用户不知道用哪个</h3>
+      <span class="bp__sev bp__sev--critical">Critical</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">
+        访问 <code>http://localhost:3210/</code> 进的是老 dashboard（58 KB JS，功能齐全）；访问 <code>http://localhost:3210/app/</code> 进的是新 SPA shell（已 build，5 个组件就位，但 SplitDrawer / 审核流 / 命令面板 / AI 进度都没接）。<br />
+        <code>web/index.html</code>（旧）和 <code>web/dist/index.html</code>（新）<strong>共享同一份后端 API + 同一个数据库</strong>，但用户没有任何指引知道该用哪个。
+      </div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"老板把链接发给我，我点进去——这页跟昨天的不一样？昨天那些卡片去哪了？"</em>——书签碎片化、肌肉记忆碎片化、半屏内容遗失</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">根因</div>
+      <div class="bp__body">SPRINT-PLAN 设计的并行 14 天迁移窗口已经开始，但<strong>没有 UI 横幅、没有跳转引导、没有"建议改用 /app/" 的提示</strong>。新壳功能尚未对齐老壳（缺 SplitDrawer + 排期 + 分析 + 编辑器），所以也不能直接 302 老路径。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P0（30 分钟）</strong>：老 <code>/</code> 顶部加一条 banner：「Channel Studio v2 预览版已在 <a>/app/</a>，但<strong>主工作流仍在本页</strong>，请继续使用」。把"在哪做事"的模糊性消除。<br />
+        <strong>P0（30 分钟）</strong>：新 <code>/app/</code> 顶部加一条 banner：「v2 预览版（审核 / 排期 / 发布尚未迁入）。回主工作台 → <a>/</a>」。<br />
+        <strong>P1（按 SPRINT-PLAN）</strong>：S3 完成（审核抽屉）+ S4 完成（排期迁入）后取消两侧 banner，老 <code>/</code> 改 302 → <code>/app/</code>。
+      </div>
+    </div>
+  </article>
+
+  <h2>4. 二类断点（High · 本周可做）</h2>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-4</span>
+      <h3 class="bp__title" style="margin:0">AI 生成过程对用户是黑盒，30-120 秒不知道发生了什么</h3>
+      <span class="bp__sev bp__sev--high">High</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">代码内已有 <strong>15 种 agent.* 埋点 + 完整 trace 文件</strong>（<code>out/traces/&lt;runId&gt;.log</code>），但 UI 只展示一行进度日志。SPRINT-PLAN S5 sprint 设计了 <strong>5 步骨架可视化</strong>（创意 → 脚本 → 合规 → 素材 → 渲染）但还没动工。<code>web/src/components/progress-skeleton/</code> 目录不存在。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"按下生成后我去倒杯咖啡，回来失败了。失败在哪一步？不知道。是 LLM 配额？还是合规拦截？还是图片生成？要去 <code>out/traces/</code> 看日志才知道"</em></div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P1（按 S5，2-3 天）</strong>：先做"最低降级"版本——五步骨架 + 当前活跃步骤的中文描述（"正在评分钩子变体…"）。不需要后端改动，前端从 SSE 的 <code>job.log</code> 中文文本启发式分类即可（<code>classifyLogMessage</code> 已设计）。<br />
+        <strong>P1.5（按 R2）</strong>：失败时高亮失败的那一步 + 一键"查看 trace"按钮（直链 <code>/files/out/traces/&lt;runId&gt;.log</code>）。这一项<strong>用户体验提升 10 倍但代码量 200 行</strong>。<br />
+        <strong>P2</strong>：合规自动修复 diff 可视化（"AI 帮你软化了 3 处："…"→"…"）已有后端 <code>aggregateComplianceDeltas</code> + R1/R2 埋点，等 SplitDrawer 落地。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-5</span>
+      <h3 class="bp__title" style="margin:0">错误信息粒度太粗，"任务失败" 后台已分类但用户看不到</h3>
+      <span class="bp__sev bp__sev--high">High</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">producer 实际失败原因有 7+ 种（LLM 配额、palette 越界、Zod schema、合规拦截、Playwright 崩、磁盘满、ARK 网络…），后端 <code>job.error</code> 字段都记下了，但 UI 上统一是红色"任务失败"4 字 + 完整后端栈跟踪——栈跟踪用户看不懂，分类信息又没暴露。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"红字看不懂，看 trace 也看不懂，只能再点一次重试，但重试还是失败"</em></div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P1（半天）</strong>：在 producer 给每种错误打 <code>errorCode</code>（<code>LLM_QUOTA</code>/<code>LLM_NETWORK</code>/<code>PALETTE_INVALID</code>/<code>COMPLIANCE_BLOCK</code>/<code>BROWSER_CRASH</code>/...），前端按 code 映射到用户可操作的中文 + 行动建议（如 LLM_QUOTA → "ARK 余额可能不足，切换 OpenAI 供应商重试"）。<br />
+        类似 <code>READONLY_OVERVIEW</code> 已经这么做了——只是没扩展到其他错误。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-6</span>
+      <h3 class="bp__title" style="margin:0">域切换的反馈闭环在新页面和老页面之间断裂</h3>
+      <span class="bp__sev bp__sev--high">High</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">新 SPA 主 Kanban 切换域 → <code>$activeDomain</code> store 更新 + 5 列重渲；但用户跳到 <code>/schedule</code>（仍是老 HTML）<strong>顶栏没有域选择器</strong>，<code>localStorage</code> 是同步的但页面不重读。在 <code>/analytics</code> 同理。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"我在主页切到家常菜，进排期看到的还是老的银龄生活的列表——是我切错了吗？"</em></div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P0（1 小时）</strong>：给 <code>/schedule</code>、<code>/analytics</code>、<code>/editor</code> 三个老 HTML 顶部统一注入"当前域：<strong>X</strong> · 切换"链接，把切换跳回主页执行。比埋一个域选择器小组件简单，避免双轨同步问题。<br />
+        <strong>P1（按 SPRINT S4）</strong>：彻底迁入新 SPA 后这个问题自然消失（单顶栏就是单一真源）。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-7</span>
+      <h3 class="bp__title" style="margin:0">审核流核心步骤缺失：ready 卡片打开后没有有意义的下一步</h3>
+      <span class="bp__sev bp__sev--high">High</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">数据库有 4 条 <code>status=ready</code> 的 entry，老 dashboard.js 已有审核抽屉（split drawer）但<strong>新 SPA 只 console.log（"day-3 stub"）</strong>。SPRINT-PLAN S3 sprint 设计了 SplitDrawer + 合规 diff + 资产预览 + 4 tab 切换，预计 5 天工期。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"新工作台看起来更好看，但我点 ready 卡片啥也不发生——还是回老的 / 用吧"</em>——新壳子的存在反而劝退用户回老壳</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        在 S3 完成之前，<strong>新 SPA 的 ready 卡片点击应直接 302 跳回老 <code>/</code> 对应的抽屉</strong>（带上 entry id），而不是 stub。<strong>30 分钟可做</strong>。这样新壳既能展示给用户看进展，又不会切断既有工作流。
+      </div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-8</span>
+      <h3 class="bp__title" style="margin:0">"重试 3 次失败 = 死局" 没有人工干预入口</h3>
+      <span class="bp__sev bp__sev--high">High</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">9 条 failed 里 7 条 <code>retry_count = 3</code>（已耗尽）。<code>schedule-repo</code> 不支持 <strong>"重置 retry_count"</strong>，UI 也没有"放弃"或"再给 3 次"的按钮。运营要么手工改数据库，要么<strong>整条记录删掉重新输入</strong>。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">用户感受</div>
+      <div class="bp__body"><em class="user">"昨天网络故障烧掉的 5 条任务，今天好了想重跑，结果只能一条条删了重新输入主题"</em></div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">
+        <strong>P0（2 小时）</strong>：异常列卡片加两个按钮——"<strong>再给 3 次重试</strong>"（重置 retry_count + 转 pending）和"<strong>永久放弃</strong>"（保留 failed 但禁止自动重试）。两个 API endpoint + 两个按钮即可。<br />
+        <strong>P0（顺手）</strong>：BP-1 修复后，对"服务器重启中断"这类基础设施失败 <strong>不计入 retry_count</strong>——本身就不该让用户付重试预算。
+      </div>
+    </div>
+  </article>
+
+  <h2>5. 三类断点（Medium · 体验改善）</h2>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-9</span>
+      <h3 class="bp__title" style="margin:0">analytics 数据看了用不上：完播率 / 留存桶没回写到选题评分</h3>
+      <span class="bp__sev bp__sev--med">Medium</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body"><code>data_analysis/analytics/</code> 下有 19 条视频的完整 phase1 诊断 + 留存桶 + 根因，但 <code>topic-scoring.ts</code> 没消费这些产物。<code>capabilities.redoFromData</code> 只在 senior-life 开启，意思是 4 个其他域永远拿不到经验闭环。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">M2 完成后做。把"top 3 完播 / bottom 3 完播"的 hook formula + 主体词写进下一轮 topic 生成的 prompt 增强项。这个工作量小但产品价值高——是<strong>把 Channel Studio 从"AI 生成器"升级为"AI 学习闭环"</strong>的关键。</div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-10</span>
+      <h3 class="bp__title" style="margin:0">媒体素材分散：没有"我这条视频用了什么图 / 音"的统一视图</h3>
+      <span class="bp__sev bp__sev--med">Medium</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body"><code>public/generated/&lt;runId&gt;/</code> 散落 6-12 个 PNG + WAV + JSON；<code>out/publish/&lt;runId&gt;/</code> 散落 manifest + 缩略图；老 dashboard 的抽屉零散展示。审稿时<strong>无法一屏看完素材一致性</strong>（封面跟正文角色对不上？BGM 跟节奏对不上？）。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">S3 SplitDrawer 的"资产" tab 做成<strong>缩略图墙 + 文件类型分组</strong>（图像 / 音频 / 视频 / 字幕）+ 一键打开本地目录。已在 UI-UX §3 写了，等 S3 落地。</div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-11</span>
+      <h3 class="bp__title" style="margin:0">域切换 <code>__all__</code> 的"只读"语义不够大声</h3>
+      <span class="bp__sev bp__sev--med">Medium</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body">新 SPA 在 <code>__all__</code> 时 Rail 顶部加了灰条 + Compose 禁用——但<strong>没有顶部全宽 banner</strong>提示"当前是只读监控模式"。老 dashboard 之前出过用户没意识到切了 <code>__all__</code> 还在尝试生成的 case（M1-D1 修过）。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">在 TopBar 显示"<strong>只读监控 · 切换到具体域开始创作</strong>"一行暖色 32px 条。30 分钟可做。</div>
+    </div>
+  </article>
+
+  <article class="bp">
+    <div class="bp__head">
+      <span class="bp__id">BP-12</span>
+      <h3 class="bp__title" style="margin:0">5 个域的 Tier-1/Tier-2 分级用户看不出来</h3>
+      <span class="bp__sev bp__sev--med">Medium</span>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">证据</div>
+      <div class="bp__body"><code>capabilities.aiTopicSuggestion</code> 标 Tier-1（senior-life + family-cooking）开启 AI 建议；其他 3 个域看不到这个按钮。但是<strong>"为什么我的域看不到？"</strong>没解释——只有 hover tooltip。Tier-2 用户感觉是个 bug。</div>
+    </div>
+    <div class="bp__row">
+      <div class="bp__label">修复建议</div>
+      <div class="bp__body">在域选择器里给每个域加<strong>能力 chip</strong>（如"AI 建议 ✓"、"数据分析 ✓"），切到 Tier-2 时显示"该域暂无验证数据，先<strong>手工输入</strong>建立样本，达 30 条后开启 AI 建议"。这把 capability 系统翻译成对用户友好的"成长路径"语言。</div>
+    </div>
+  </article>
+
+  <h2>6. 文档与代码的一致性问题（潜藏债）</h2>
+  <p>Stage 5.5/5.6 期间 architect + code-reviewer 已经对齐了 17 项修订（<a href="./AMENDMENTS-stage5.6.md">AMENDMENTS-stage5.6.md</a>）。以下是从产品视角看仍然有风险的几项：</p>
+  <table>
+    <thead><tr><th>项</th><th>类型</th><th>当前状态</th><th>用户影响</th></tr></thead>
+    <tbody>
+      <tr><td><code>R1</code> ComplianceDelta 语义统一</td><td>R1 协调会议产出已落盘（<code>COMPLIANCE-DELTA-FINAL.md</code>）</td><td class="green">✓ Solved</td><td>无</td></tr>
+      <tr><td><code>R2</code> 后端 SSE 埋点</td><td><code>job.compliance</code> 已发出（producer.ts line 902）</td><td class="green">✓ Solved</td><td>等前端消费</td></tr>
+      <tr><td><code>R7</code> 虚拟滚动方案</td><td>S2 day-3 spike PASS 129 fps</td><td class="green">✓ Solved</td><td>无</td></tr>
+      <tr><td><code>R11</code> 工期 22→25-28 天</td><td>SPRINT-PLAN 修订</td><td class="amber">- in flight</td><td>预期延期周期</td></tr>
+      <tr><td><code>R17</code> M2 切换前防御</td><td>旧 dashboard.js 仍无 <code>pagehide</code>；后端旧 publish 路由仍开放</td><td class="red">✗ Not done</td><td>M2 翻转会出现双 SSE 连接 + 数据写入分叉</td></tr>
+      <tr><td>SPRINT-PLAN 测试覆盖率冲突</td><td>TEST-MATRIX 75% vs SPRINT-PLAN 80% 仍未统一</td><td class="amber">- minor</td><td>CI 规则可能不一致</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="立即-72h">7. 立即执行 · 72 小时清单</h2>
+  <p>按"用户感知收益 ÷ 工程成本"排序，建议按下列顺序落地，每项独立可发布：</p>
+  <ol class="rec-list">
+    <li>
+      <span class="rec-tag">P0 · 0.5d</span>
+      <div>
+        <strong>BP-3 修复</strong>：给新旧两侧 UI 各加一条顶栏 banner，明确告知用户"主工作流在 /"、"v2 预览在 /app/"。消除"我该用哪个"的认知摩擦。
+      </div>
+      <span class="rec-cost">~30 行 HTML+CSS</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 0.5d</span>
+      <div>
+        <strong>BP-8 修复</strong>：异常列卡片加"再给 3 次重试" + "永久放弃" 两个按钮，配后端 2 个 endpoint。运营立刻能复活死局任务。
+      </div>
+      <span class="rec-cost">~150 行</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 1d</span>
+      <div>
+        <strong>BP-1 修复（一半）</strong>：reconcile 阶段区分基础设施失败 vs 内容失败，前者不计 retry。<strong>这一项把产线失败率从 69% 降到 30% 以下</strong>。
+      </div>
+      <span class="rec-cost">~80 行 + 数据库 schema 加一列</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 0.5d</span>
+      <div>
+        <strong>BP-7 缓冲</strong>：新 SPA 的 ready 卡片点击 302 跳回老 / 对应 entry 抽屉，避免新壳成为反作用力。
+      </div>
+      <span class="rec-cost">~20 行</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 0.5d</span>
+      <div>
+        <strong>BP-6 修复</strong>：老 /schedule、/analytics、/editor 顶部统一显示"当前域：X · 切换"。消除跨页域不同步。
+      </div>
+      <span class="rec-cost">~40 行</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 1d</span>
+      <div>
+        <strong>BP-2 修复（一半）</strong>：发布 tab 改成"半手工 + 一键复制元数据"形态。承认 Playwright 自动化的脆弱性，转向更可靠的人机配合。
+      </div>
+      <span class="rec-cost">~200 行</span>
+    </li>
+    <li>
+      <span class="rec-tag">P0 · 0.5d</span>
+      <div>
+        <strong>BP-5 修复</strong>：producer 错误打 errorCode + 前端映射到中文操作建议（参考已有的 READONLY_OVERVIEW 模式）。把红字"任务失败"变成"ARK 余额不足，建议切换 OpenAI"。
+      </div>
+      <span class="rec-cost">~100 行 + 7 个 code mapping</span>
+    </li>
+  </ol>
+  <p><strong>72h 总成本：约 4.5 工人日</strong>。完成后用户感受发生质变——产线失败率减半 + 死局可复活 + 发布闭环可用 + 跨页一致 + 错误可操作。</p>
+
+  <h2>8. 中期 · 1-2 周（M2 重构窗口内）</h2>
+  <ol class="rec-list">
+    <li><span class="rec-tag">P1 · 5d</span><div><strong>S3 SplitDrawer</strong>：审核抽屉 + 合规 diff + 资产预览 + 4 tab。BP-7/BP-10 终极修复。</div><span class="rec-cost">SPRINT 已列</span></li>
+    <li><span class="rec-tag">P1 · 3d</span><div><strong>S5 ProgressSkeleton</strong>：5 步骨架可视化 + 失败步高亮 + 一键查 trace。BP-4 修复。</div><span class="rec-cost">SPRINT 已列</span></li>
+    <li><span class="rec-tag">P1 · 1d</span><div><strong>BP-1 完整修复</strong>：任务中间态 checkpoint 持久化，进程崩了能续跑。</div><span class="rec-cost">~300 行</span></li>
+    <li><span class="rec-tag">P1 · 0.5d</span><div><strong>R17 M2 切换前防御</strong>：旧 dashboard.js 加 <code>pagehide</code> 关 SSE + 后端旧 publish 路由返 410。</div><span class="rec-cost">~30 行</span></li>
+    <li><span class="rec-tag">P1 · 1d</span><div><strong>BP-12 修复</strong>：域选择器的能力 chip + 成长路径文案。从工程 capability 升级为产品语言。</div><span class="rec-cost">~80 行</span></li>
+  </ol>
+
+  <h2>9. 长期 · M3 之后（产品价值放大）</h2>
+  <ol class="rec-list">
+    <li><span class="rec-tag">P2</span><div><strong>BP-9 闭环</strong>：analytics → topic-scoring 自动回写，5 域都开启 redoFromData。把"AI 生成器"升级为"AI 学习闭环"。</div><span class="rec-cost">~1 周</span></li>
+    <li><span class="rec-tag">P2</span><div><strong>S6 CommandMenu</strong> + 全键盘流。让 workspace 风落地为可衡量的"键盘人/分钟操作密度"指标。</div><span class="rec-cost">SPRINT 已列</span></li>
+    <li><span class="rec-tag">P2</span><div><strong>跨域 A/B 系列化</strong>：现有 hookVariants / ctaStrategies 已支持 A/B，但还没做"5 个域同主题 5 条 A/B"的实验台。</div><span class="rec-cost">~1 周</span></li>
+    <li><span class="rec-tag">P3</span><div>抽 ui-server.ts 到 routes/ 目录完整收尾（M4.4 残留），把 2349 行降到 800 以下。仅工程债，不影响用户。</div><span class="rec-cost">~2-3 天</span></li>
+  </ol>
+
+  <h2>10. 风险评估与建议节奏</h2>
+  <div class="callout">
+    <strong>核心判断</strong>：当前项目的工程素质（567 测试 / 文档 15 份 / 架构清晰）与<strong>产品交付端的实际可用性</strong>不在同一个水平。基建在 9/10，产品体验在 4/10。<br />
+    <br />
+    问题根源不是技术——是<strong>"完成定义"的偏差</strong>：S1 + Y 的成果验收用的是"测试全绿 + tsc 0 错"，但用户走完一遍流程的能力没被纳入验收标准。
+  </div>
+  <h3>建议的优先级转向</h3>
+  <p>暂停 S2 day-4 之后的开发节奏，<strong>插入一个 3-5 天的"产品急救 sprint"</strong>专门做上述 72h 清单 + BP-1/BP-2 完整修复。完成后再回 S3。</p>
+  <h3>需要你（产品）拍板的 3 个决定</h3>
+  <ul style="color:var(--text-secondary)">
+    <li><strong>新旧 UI 何时切换？</strong> 当前等 S3 + S4 + S5 完工——预估 2-3 周。建议改为"S3 完工即切" + 排期/分析继续走老 HTML 但加顶栏，缩短到 1 周。</li>
+    <li><strong>发布自动化 vs 半自动？</strong> 微信视频号会反爬，Playwright 自动化长期不稳。建议官方承认"半自动 + 一键复制"是产品形态，而不是"自动化 + 偶尔失败"。</li>
+    <li><strong>Tier-2 域要不要继续投入？</strong>retirement-life / mobile-tutor / anti-scam 三个 Tier-2 域没数据回流。要么停在"仅 Tier-1 自动闭环"，要么投人补 30+ 样本启动学习。</li>
+  </ul>
+
+  <footer>
+    <p>报告生成自 <code>docs/AUDIT-REPORT-product.html</code> · 数据采样时间 <span class="mono">2026-05-14</span> · 基于真实生产数据库 + git history + 全项目代码</p>
+    <p>关联文档：<a href="./PRODUCT-SPEC-channel-studio.md">PRODUCT-SPEC</a> · <a href="./UIUX-SPEC-channel-studio.md">UIUX-SPEC</a> · <a href="./ARCH-ui-rebuild.md">ARCH</a> · <a href="./SPRINT-PLAN-ui-rebuild.md">SPRINT-PLAN</a> · <a href="./AMENDMENTS-stage5.6.md">AMENDMENTS-stage5.6</a> · <a href="./CODE-REVIEW-architecture.md">CODE-REVIEW</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

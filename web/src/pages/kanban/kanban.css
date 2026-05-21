@@ -1,0 +1,61 @@
+/**
+ * KanbanPage layout — 5 columns side-by-side filling the main viewport.
+ *
+ * Grid sizing rationale:
+ *   - 5 columns × min 240px = 1200px minimum content width. At 1280px
+ *     viewport width (the smallest target), every column is visible
+ *     without horizontal scroll once rail (~64px) is subtracted.
+ *   - max 320px per column prevents over-stretching on ultra-wide
+ *     monitors so cards don't span half the screen.
+ *   - Column gap is 12px (--space-3) — UIUX rules cap this at 24px.
+ *
+ * Each column is a flex column: header on top + scrollable list below.
+ * The list-host owns its own height (`flex: 1 1 auto`) so the inner
+ * List's `overflow-y: auto` activates.
+ *
+ * `--topbar-h` is a placeholder until S2 day-3 ships the real topbar.
+ * Today the day-2 boot leaves the topbar empty, but reserving 64px
+ * keeps card layout stable when day-3 mounts the topbar.
+ */
+
+.kanban-page {
+  --topbar-h: 64px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(240px, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+  height: calc(100vh - var(--topbar-h));
+  padding: var(--space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg-canvas);
+}
+
+.kanban-page__column {
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  max-width: 320px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.kanban-page__list-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  overflow: hidden; /* List itself owns the scroll */
+  display: flex;
+  flex-direction: column;
+}
+
+.kanban-page__list-host > .list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.kanban-page__card-host {
+  display: contents;
+}

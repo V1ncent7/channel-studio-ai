@@ -1,0 +1,42 @@
+/**
+ * Kbd styles — mono font, hairline border, tiny padding. Each key is its
+ * own <kbd>; the wrapper provides the gap.
+ *
+ * Two sizes:
+ *   - sm: 16px-tall, 12px font. Used inline next to menu items / meta.
+ *   - md: 20px-tall, 13px font. Used in the command-palette footer.
+ */
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.kbd__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}
+
+.kbd[data-size="sm"] .kbd__key {
+  height: 16px;
+  font-size: 11px;
+}
+
+.kbd[data-size="md"] .kbd__key {
+  height: 20px;
+  min-width: 20px;
+  font-size: var(--text-base);
+  padding: 0 6px;
+}

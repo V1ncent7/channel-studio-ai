@@ -1,0 +1,110 @@
+/**
+ * Toast styles — fixed bottom-right surface, stack of ≤3 messages.
+ *
+ * Container is `pointer-events: none` so the dead space between toasts
+ * remains click-through. Each toast itself opts back in to
+ * `pointer-events: auto` so its action button is clickable.
+ *
+ * Animation: 120ms fade-in + 4px upwards translation, mirrored on
+ * exit. Compositor-friendly (opacity + transform). prefers-reduced-motion
+ * collapses both transitions to instant.
+ */
+
+#toast-root {
+  position: fixed;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 9000;
+  pointer-events: none;
+  max-width: calc(100vw - var(--space-4) * 2);
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  position: relative;
+  min-width: 240px;
+  max-width: 360px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  pointer-events: auto;
+}
+
+.toast[data-state="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast[data-state="leaving"] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.toast__bar {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.toast__bar[data-kind="info"] {
+  background: var(--accent-cool);
+}
+
+.toast__bar[data-kind="ok"] {
+  background: var(--status-success);
+}
+
+.toast__bar[data-kind="warn"] {
+  background: var(--status-warn);
+}
+
+.toast__bar[data-kind="err"] {
+  background: var(--status-danger);
+}
+
+.toast__msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.toast__action {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-sunken);
+  color: var(--accent-cool);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.toast__action:hover {
+  background: var(--bg-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

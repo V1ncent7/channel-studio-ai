@@ -1,0 +1,59 @@
+/**
+ * Minimal reset — only the rules we actually rely on. We deliberately
+ * skip the heavyweight resets (normalize.css / modern-normalize) because:
+ *   - The SPA is dark-mode only, no need to neutralise per-OS form colours.
+ *   - The component CSS files own button / input / kbd / svg styling
+ *     directly, so a global reset would just be undone immediately.
+ *
+ * What lives here vs. tokens.css:
+ *   - reset.css = layout-engine resets (box-sizing, default-margins).
+ *   - tokens.css = colour / type / motion driven by CSS vars.
+ * They're imported in order (reset -> tokens -> main) from main.ts.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, figure, blockquote {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
