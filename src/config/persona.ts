@@ -14,8 +14,9 @@
  *      "daughter-anchor"
  *   2. character-workshop 不再让 LLM 自由生成 character bible，而是直接
  *      读这份配置，把"外貌固定描述"拼接到每个 scene 的 imagePrompt 头部
- *   3. 小林走 Seedream image-to-image，每次以
- *      public/avatars/xiaolin-reference.png 为锚点
+ *   3. 小林默认走 text-to-image。若你想用 Seedream image-to-image 锁定脸型，
+ *      把一张参考图放到 public/avatars/ 下，并把 DAUGHTER.referenceImagePath
+ *      改成对应路径（OSS 默认 null —— 出仓库时不附带任何真人参考图）
  *   4. 父母只在文字层面锁形象，不走 i2i（出镜频率低，文字描述足够）
  *
  * 增删字段要慎重：visualPrompt 是 Seedream 实际看到的字符串，
@@ -98,7 +99,7 @@ const DAUGHTER: Persona = {
     "我家也是这样",
     "其实道理特别简单"
   ],
-  referenceImagePath: "public/avatars/xiaolin-reference.png",
+  referenceImagePath: null,
   visualPrompt: [
     "中国女性主持人，38 岁，椭圆脸，下巴稍尖，",
     "黑色齐肩直发自然偏分，发丝细软不蓬松，",
