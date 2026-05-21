@@ -19,7 +19,7 @@ import path from "node:path";
 import {existsSync, mkdirSync, writeFileSync} from "node:fs";
 import {launchAuthContext, getOrCreatePage, WECHAT_UPLOAD_URL} from "../lib/wechat/auth-context";
 
-const BUNDLE_DIR = path.resolve("out/publish/ui-job-1776693695543-icsgv7");
+const BUNDLE_DIR = path.resolve(process.argv[2] ?? "out/publish");
 const PROBE_DIR = path.resolve("out/wechat-dom-probe", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19));
 
 const dump = (name: string, content: string): void => {

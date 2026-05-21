@@ -5,6 +5,7 @@ node_modules
 .env.development
 out
 dist
+web/dist
 .DS_Store
 public/generated
 *.mp4
