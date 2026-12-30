@@ -7,16 +7,15 @@ import {resolveElderContentPreset} from "./elder-content";
 import {createOpenAIClient} from "./openai";
 import {CONFIG} from "./config";
 import {getOrGenerateBackgroundMusic} from "./bgm";
-import {getMediaDurationInSeconds} from "./media";
+import {generateAudioAsset} from "./tts-asset";
 import {getTimelineDurationInSeconds} from "./video-plan";
 import {getImageSize, publicDir, slugify} from "./paths";
 import {generateSeedanceVideo, isSeedanceConfigured} from "./seedance";
 import {resolveTopicTemplate} from "./topic-templates";
 import {deriveScenePaddingConfig, resolveVoiceProfile, type ScenePaddingConfig} from "./voice-presets";
 import {resolveVisualStyle} from "./visual-style";
-import {getAvailableTtsEngines, synthesizeSpeechWithFallback} from "./tts-engine";
+import {getAvailableTtsEngines} from "./tts-engine";
 import {humanizeVoiceoverText} from "./tts-humanizer";
-import {getCachedTts, setCachedTts} from "./tts-cache";
 import {getCachedImage, getCachedImageAsync, setCachedImage} from "./image-cache";
 import type {
   AssetGenerationOptions,
@@ -264,10 +263,6 @@ export const canGenerateAssetPack = (): boolean => {
   return canGenerateImageAssets() && canGenerateAudioAssets();
 };
 
-const getAudioDurationInSeconds = async (filePath: string): Promise<number> => {
-  return getMediaDurationInSeconds(filePath);
-};
-
 const writeBase64File = async (filePath: string, base64Data: string): Promise<void> => {
   await writeFile(filePath, Buffer.from(base64Data, "base64"));
 };
@@ -395,40 +390,6 @@ const generateImageAsset = async ({
 
   await writeBase64File(imagePath, imageBase64);
   setCachedImage(prompt, format, imagePath);
-};
-
-const generateAudioAsset = async ({
-  text,
-  audioPath,
-  voicePresetId,
-  trace
-}: {
-  text: string;
-  audioPath: string;
-  voicePresetId?: string;
-  trace?: AssetGenerationOptions["trace"];
-}): Promise<{durationInSeconds: number; subtitleSegments: SceneAsset["subtitleSegments"]}> => {
-  // TTS cache: check for identical voiceover text + voice preset
-  const cachePresetId = voicePresetId ?? "default";
-  const cached = getCachedTts(cachePresetId, text, audioPath);
-  if (cached) {
-    await trace?.log("tts.cache-hit", `TTS cache hit for "${text.slice(0, 40)}…"`);
-    return cached;
-  }
-
-  const voiceProfile = resolveVoiceProfile(voicePresetId);
-  const speech = await synthesizeSpeechWithFallback(text, {
-    voiceProfile,
-    trace: trace ?? undefined
-  });
-  await writeFile(audioPath, speech.audioBuffer);
-  const probedDuration = await getAudioDurationInSeconds(audioPath);
-  const result = {
-    durationInSeconds: Math.max(speech.durationInSeconds, probedDuration),
-    subtitleSegments: speech.subtitleSegments
-  };
-  setCachedTts(cachePresetId, text, audioPath, result.durationInSeconds, result.subtitleSegments);
-  return result;
 };
 
 // Elderly viewers read Chinese at roughly 5–6 characters per second.

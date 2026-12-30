@@ -45,26 +45,26 @@ const isMiniMaxTtsConfigured = (): boolean => {
   return Boolean(process.env.MINIMAX_API_KEY && process.env.MINIMAX_GROUP_ID);
 };
 
-export const getAvailableTtsEngines = (): TtsEngine[] => {
-  const engines: TtsEngine[] = [];
-  if (isVolcTtsConfigured()) engines.push("volcengine");
-  if (isQwen3Configured()) engines.push("qwen3");
-  if (isMiniMaxTtsConfigured()) engines.push("minimax");
-  if (isEdgeTtsAvailable()) engines.push("edge-tts");
-  return engines;
+const engineChecks: Record<TtsEngine, () => boolean> = {
+  volcengine: isVolcTtsConfigured,
+  qwen3: isQwen3Configured,
+  minimax: isMiniMaxTtsConfigured,
+  "edge-tts": isEdgeTtsAvailable
 };
+const engineIds = Object.keys(engineChecks) as TtsEngine[];
 
-const getPreferredTtsEngine = (): TtsEngine => {
-  const explicit = process.env.TTS_ENGINE as TtsEngine | undefined;
-  if (explicit && getAvailableTtsEngines().includes(explicit)) {
-    return explicit;
-  }
+export const getAvailableTtsEngines = (): TtsEngine[] =>
+  engineIds.filter((id) => engineChecks[id]());
 
-  // Default priority: volcengine > qwen3 > minimax
-  if (isVolcTtsConfigured()) return "volcengine";
-  if (isQwen3Configured()) return "qwen3";
-  if (isMiniMaxTtsConfigured()) return "minimax";
-  throw new Error("未配置任何 TTS 引擎。请在 .env 中设置 Volcengine、Qwen3 或 MiniMax TTS 的密钥。");
+export const getPreferredTtsEngine = (): TtsEngine => {
+  const setting = process.env.TTS_ENGINE;
+  const explicit = engineIds.find((id) => id === (setting === "edge" ? "edge-tts" : setting));
+  if (explicit && engineChecks[explicit]()) return explicit;
+
+  // Resolve lazily so a cloud cache hit never needs to spawn the Edge CLI.
+  const first = engineIds.find((id) => id !== explicit && engineChecks[id]());
+  if (!first) throw new Error("未配置任何 TTS 引擎。");
+  return first;
 };
 
 // ---------------------------------------------------------------------------
@@ -246,16 +246,12 @@ export const synthesizeSpeechWithFallback = async (
   text: string,
   options: TtsSynthesizeOptions = {}
 ): Promise<TtsResult> => {
-  const engines = getAvailableTtsEngines();
-  const preferred = options.engine ?? (engines[0] as TtsEngine | undefined);
-  if (!preferred || engines.length === 0) {
-    throw new Error("未配置任何 TTS 引擎。");
-  }
+  const preferred = options.engine ?? getPreferredTtsEngine();
 
   try {
     return await synthesizeSpeech(text, {...options, engine: preferred});
   } catch (primaryError) {
-    const fallbacks = engines.filter((e) => e !== preferred);
+    const fallbacks = getAvailableTtsEngines().filter((e) => e !== preferred);
     for (const fallbackEngine of fallbacks) {
       try {
         await options.trace?.log(

@@ -1,8 +1,7 @@
 /**
  * TTS Audio Caching — content-hash based cache for synthesized speech.
  *
- * Avoids re-synthesizing identical voiceover text with the same voice preset.
- * Cache key = SHA-256(voicePresetId + voiceoverText). Stores the audio file
+ * Match text, resolved voice and actual provider settings. Store the audio file
  * and its metadata (duration, subtitle segments) in `out/tts-cache/`.
  *
  * Enabled by default. Set `TTS_CACHE_ENABLED=false` to disable.
@@ -12,10 +11,12 @@ import {createHash} from "node:crypto";
 import {existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync} from "node:fs";
 import path from "node:path";
 import type {SceneAsset} from "../types";
+import type {TtsEngine} from "./tts-engine";
+import type {VoiceProfile} from "./voice-presets";
 
 // ── Configuration ───────────────────────────────────────────
 
-const CACHE_DIR = path.resolve("out", "tts-cache");
+const cacheDir = () => process.env.TTS_CACHE_DIR || path.resolve("out", "tts-cache");
 
 const isTtsCacheEnabled = (): boolean => {
   return process.env.TTS_CACHE_ENABLED !== "false";
@@ -27,11 +28,23 @@ const getCacheMaxAgeMs = (): number => {
 
 // ── Cache key generation ────────────────────────────────────
 
-const buildTtsCacheKey = (voicePresetId: string, text: string): string => {
-  const hash = createHash("sha256");
-  hash.update(voicePresetId);
-  hash.update(text);
-  return hash.digest("hex").slice(0, 20);
+type TtsRequest = {engine: TtsEngine; voiceProfile: VoiceProfile; text: string};
+
+// Never include credentials in the key or persist raw provider configuration.
+// Bump the version when a hard-coded voice mapping or synthesis default changes.
+const buildTtsCacheKey = ({engine, voiceProfile: p, text}: TtsRequest): string => {
+  const env = process.env;
+  const settings: Record<TtsEngine, Array<string | undefined>> = {
+    volcengine: [env.VOLC_TTS_CLUSTER, env.VOLC_TTS_RESOURCE_ID],
+    qwen3: [env.QWEN3_TTS_BASE_URL, env.QWEN3_TTS_MODEL, env.QWEN3_TTS_VOICE],
+    minimax: [env.MINIMAX_TTS_BASE_URL, env.MINIMAX_VOICE_ID],
+    "edge-tts": []
+  };
+  const identity = JSON.stringify([
+    "tts-v2", engine, settings[engine], p.id, p.voiceType, p.speedRatio,
+    p.pitchRatio, p.volumeRatio, p.pauseBetweenSentencesMs, text
+  ]);
+  return createHash("sha256").update(identity).digest("hex").slice(0, 32);
 };
 
 // ── Cache entry metadata ────────────────────────────────────
@@ -39,7 +52,7 @@ const buildTtsCacheKey = (voicePresetId: string, text: string): string => {
 type TtsCacheEntry = {
   key: string;
   voicePresetId: string;
-  textPreview: string;
+  engine: TtsEngine;
   durationInSeconds: number;
   subtitleSegments: SceneAsset["subtitleSegments"];
   audioExtension: string;
@@ -54,14 +67,13 @@ type TtsCacheEntry = {
  * to the target path and returns the metadata. Returns null on miss.
  */
 export const getCachedTts = (
-  voicePresetId: string,
-  text: string,
+  request: TtsRequest,
   targetAudioPath: string
 ): {durationInSeconds: number; subtitleSegments: SceneAsset["subtitleSegments"]} | null => {
   if (!isTtsCacheEnabled()) return null;
 
-  const key = buildTtsCacheKey(voicePresetId, text);
-  const metaPath = path.join(CACHE_DIR, `${key}.json`);
+  const key = buildTtsCacheKey(request);
+  const metaPath = path.join(cacheDir(), `${key}.json`);
 
   if (!existsSync(metaPath)) return null;
 
@@ -69,12 +81,14 @@ export const getCachedTts = (
     const raw = readFileSync(metaPath, "utf8");
     const entry = JSON.parse(raw) as TtsCacheEntry;
 
+    if (entry.key !== key || entry.engine !== request.engine) return null;
+
     // Check expiration
     const age = Date.now() - new Date(entry.createdAt).getTime();
     if (age > getCacheMaxAgeMs()) return null;
 
     // Verify audio file exists
-    const audioPath = path.join(CACHE_DIR, `${key}${entry.audioExtension}`);
+    const audioPath = path.join(cacheDir(), `${key}${entry.audioExtension}`);
     if (!existsSync(audioPath)) return null;
 
     // Copy cached audio to target location
@@ -98,27 +112,25 @@ export const getCachedTts = (
  * into the cache directory alongside its metadata.
  */
 export const setCachedTts = (
-  voicePresetId: string,
-  text: string,
+  request: TtsRequest,
   sourceAudioPath: string,
   durationInSeconds: number,
   subtitleSegments: SceneAsset["subtitleSegments"]
 ): void => {
   if (!isTtsCacheEnabled()) return;
 
-  mkdirSync(CACHE_DIR, {recursive: true});
-
-  const key = buildTtsCacheKey(voicePresetId, text);
+  const key = buildTtsCacheKey(request);
   const ext = path.extname(sourceAudioPath) || ".mp3";
-  const cachedAudioPath = path.join(CACHE_DIR, `${key}${ext}`);
+  const cachedAudioPath = path.join(cacheDir(), `${key}${ext}`);
 
   try {
+    mkdirSync(cacheDir(), {recursive: true});
     copyFileSync(sourceAudioPath, cachedAudioPath);
 
     const entry: TtsCacheEntry = {
       key,
-      voicePresetId,
-      textPreview: text.slice(0, 80),
+      voicePresetId: request.voiceProfile.id,
+      engine: request.engine,
       durationInSeconds,
       subtitleSegments,
       audioExtension: ext,
@@ -126,7 +138,7 @@ export const setCachedTts = (
       hitCount: 0
     };
 
-    const metaPath = path.join(CACHE_DIR, `${key}.json`);
+    const metaPath = path.join(cacheDir(), `${key}.json`);
     writeFileSync(metaPath, JSON.stringify(entry, null, 2), "utf8");
   } catch {
     // Cache write failure is non-fatal — just skip caching
