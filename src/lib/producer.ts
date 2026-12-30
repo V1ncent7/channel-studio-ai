@@ -22,7 +22,7 @@ import {publicDir, slugify} from "./paths";
 import {DEFAULT_PRESENTER_PRESET_ID, resolvePresenterPreset} from "./presenter-presets";
 import {assessGeneratedAssets} from "./quality-gate";
 import {renderPlanToVideo} from "./render";
-import {applyDraftReviewPolicy} from "./review-policy";
+import {applyDraftReviewPolicy, hasMissingSceneAssets, reviewDomainText} from "./review-policy";
 import {resolveVoicePresetId} from "./voice-preset-resolver";
 import {resolveTopicAssetLibrary, resolveSceneTransition} from "./topic-asset-library";
 import {resolveTopicTemplateId} from "./topic-templates";
@@ -357,6 +357,9 @@ export const renderVideoDraft = async (
   outputPath: string,
   trace?: TraceWriter
 ): Promise<ProduceVideoResult> => {
+  if (reviewDomainText(result.draft)?.passed === false) {
+    throw new Error("当前文案未通过领域合规检查，请修改后再渲染。");
+  }
   if (result.usedAssets) {
     const staleIds = result.draft.sceneReviews
       .filter((r) => r.assetSyncState === "stale")
@@ -365,10 +368,20 @@ export const renderVideoDraft = async (
       const concurrency = CONFIG.assetConcurrency;
       for (let i = 0; i < staleIds.length; i += concurrency) {
         const batch = staleIds.slice(i, i + concurrency);
-        await Promise.allSettled(
+        const outcomes = await Promise.allSettled(
           batch.map((sceneId) => regenerateDraftSceneAssets(result, sceneId, trace, true))
         );
+        const failed = outcomes.find((outcome) => outcome.status === "rejected");
+        if (failed?.status === "rejected") throw failed.reason;
       }
+    }
+
+    if (hasMissingSceneAssets(result.draft)) {
+      throw new Error("有场景缺少素材或生成记录，请先重新生成。");
+    }
+    const staleTitles = getStaleSceneTitles(result.draft);
+    if (staleTitles.length > 0) {
+      throw new Error(`以下场景的素材尚未同步：${staleTitles.join("、")}`);
     }
 
     if (result.draft.assetOutputDir && result.draft.manifest) {
@@ -861,6 +874,10 @@ export const prepareVideoDraft = async (options: ProduceVideoOptions): Promise<D
       // Mutate in place so the rest of this function picks up the softened copy
       Object.assign(plan, rewritten);
     }
+    // A late compliance rewrite may have changed narration after asset generation.
+    result.draft.sceneReviews = rebuildDraftReviews(result.draft);
+    result.draft = applyDraftReviewPolicy({...result.draft, domainCompliance: report}, ctx.domain);
+    // Retain the original soften flags for the audit drawer.
     result.draft.domainCompliance = report;
     await trace.log("compliance.domain.validated", "Domain compliance gate complete.", {
       domainId: ctx.domain.id,

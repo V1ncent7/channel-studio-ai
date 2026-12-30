@@ -212,6 +212,8 @@ const regenerateSceneAssets = async (
         const paddingConfig = deriveScenePaddingConfig(resolveVoiceProfile(ctx.options.voicePresetId));
         plan.scenes[sceneIndex] = mergeSceneWithAsset(scene, newAsset, paddingConfig);
         assetMap.set(sceneId, newAsset);
+        const review = draft.sceneReviews.find((item) => item.sceneId === sceneId);
+        if (review) review.generatedAssetSignature = buildSceneAssetSignature(scene);
         await ctx.trace?.log("resolver.regenerated", `Scene ${sceneId} assets regenerated.`, {sceneId});
       } else {
         const sceneId = batch[results.indexOf(result)]?.sceneId ?? "unknown";

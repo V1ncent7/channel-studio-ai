@@ -5,7 +5,10 @@ import {validateGoldenScriptFormula} from "./golden-script-formula";
 import {inferContentType} from "./content-type-classifier";
 import type {VideoDraft, VideoPlan} from "../types";
 import type {DomainProfile} from "../domains/types";
-import {hasDomain, resolveDomainProfile} from "../domains";
+import {hasDomain, listDomains, resolveDomainProfile} from "../domains";
+import {validatePlan} from "./compliance/engine";
+import {scanDomainDrift} from "./compliance/domain-drift";
+import {aggregateComplianceDeltas} from "./compliance/delta-aggregator";
 
 /** Resolve the domain profile from a draft's stamped `domainId`. Returns
  *  undefined when the draft pre-dates Channel Studio or the id is stale. */
@@ -75,7 +78,25 @@ export const getKeyNodeSceneIds = (draft: VideoDraft): string[] => {
   );
 };
 
+/** Failed bulk generation can leave a placeholder with an ID but empty media paths. */
+export const hasMissingSceneAssets = (draft: VideoDraft): boolean => {
+  if (!draft.generateAssets) return false;
+  const assets = new Map(draft.manifest?.assets.map(asset => [asset.sceneId, asset]));
+  const reviews = new Map(draft.sceneReviews.map(review => [review.sceneId, review]));
+  return draft.plan.scenes.some(scene => {
+    const asset = assets.get(scene.id);
+    const review = reviews.get(scene.id);
+    return !asset?.audioSrc || !asset.imageSrc || !review || review.assetSyncState === "missing";
+  });
+};
+
 export const getAutoApprovalDecision = (draft: VideoDraft): {eligible: boolean; reason: string} => {
+  if (draft.domainCompliance?.passed === false) {
+    return {eligible: false, reason: "当前文案未通过领域合规检查，请修改后重试。"};
+  }
+  if (hasMissingSceneAssets(draft)) {
+    return {eligible: false, reason: "有场景缺少素材生成记录，请先核对素材。"};
+  }
   const staleCount = draft.sceneReviews.filter((review) => review.assetSyncState === "stale").length;
   const highRiskCount = draft.sceneReviews.filter((review) => review.consistency.riskLevel === "high").length;
   const mediumRiskCount = draft.sceneReviews.filter((review) => review.consistency.riskLevel === "medium").length;
@@ -138,6 +159,24 @@ export const getAutoApprovalDecision = (draft: VideoDraft): {eligible: boolean; 
   };
 };
 
+/** Recheck the current revision without silently rewriting an operator's edits. */
+export const reviewDomainText = (draft: VideoDraft, domain = lookupDomainFromDraft(draft)) => {
+  if (!domain) return draft.domainCompliance;
+  return validatePlan(draft.plan, domain.complianceProfile, domain.id);
+};
+
+const refreshDomainReports = (draft: VideoDraft, domain?: DomainProfile): VideoDraft => {
+  if (!domain) return draft;
+  const domainCompliance = validatePlan(draft.plan, domain.complianceProfile, domain.id);
+  const domainDrift = scanDomainDrift(draft.plan, domain, listDomains());
+  return {
+    ...draft,
+    domainCompliance,
+    domainDrift,
+    complianceDeltas: aggregateComplianceDeltas(domainCompliance, domainDrift, draft.plan)
+  };
+};
+
 export const applyDraftReviewPolicy = (draft: VideoDraft, domain?: DomainProfile): VideoDraft => {
   // Domain can be passed explicitly or looked up from the draft's own
   // `domainId`. This lets downstream mutators (scene edit / autonomous
@@ -154,7 +193,7 @@ export const applyDraftReviewPolicy = (draft: VideoDraft, domain?: DomainProfile
   const goldenScriptReport = validateGoldenScriptFormula(withPresenter.plan, contentType);
 
   const withReports = {
-    ...withPresenter,
+    ...refreshDomainReports(withPresenter, effectiveDomain),
     platformFit,
     healthCompliance,
     goldenScriptReport,

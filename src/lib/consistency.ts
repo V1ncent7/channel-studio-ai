@@ -326,13 +326,9 @@ export const buildSceneReview = ({
 
 export const rebuildDraftReviews = (draft: VideoDraft): SceneReview[] => {
   const existingMap = new Map(draft.sceneReviews.map((review) => [review.sceneId, review]));
-  const manifestSceneIds = new Set(draft.manifest?.assets.map((a) => a.sceneId) ?? []);
   return draft.plan.scenes.map((scene, index) => {
-    // If the scene has a generated asset in the manifest, treat it as synced
-    // (the asset was regenerated to match the current scene content).
-    const signature = manifestSceneIds.has(scene.id)
-      ? buildSceneAssetSignature(scene)
-      : existingMap.get(scene.id)?.generatedAssetSignature;
+    // A manifest entry identifies a scene, but cannot attest to which revision was generated.
+    const signature = existingMap.get(scene.id)?.generatedAssetSignature;
     return buildSceneReview({
       scene,
       sceneIndex: index,
