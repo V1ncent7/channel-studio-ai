@@ -150,6 +150,16 @@ cp .env.example .env
 
 ---
 
+## Edit narration without replacing an approved shot
+
+For a synced scene, send the following JSON to `PATCH /api/jobs/:jobId/scenes/:sceneId` and render the draft, or send it directly to `POST /api/jobs/:jobId/scenes/:sceneId/regenerate`.
+
+```json
+{"voiceover": "先查看字体预览，再确认字号。", "preserveVisuals": true}
+```
+
+The edit reuses the scene image and optional video, writes a new speech file and updates captions and duration. The lock applies to this edit through retries. It clears on success or when you undo the edit. Missing or mismatched visuals stop regeneration. Send `preserveVisuals: false` to cancel a pending lock. Omit the flag on a new edit for normal scene regeneration, including visual changes.
+
 ## Common Commands
 
 ```bash
@@ -254,6 +264,8 @@ ls out/                  # 计划 JSON、素材 JSON、MP4 成片
 - 视频镜头：`VOLC_VIDEO_ENABLED=true` 后加 `--with-seedance` 参数开启
 
 ---
+
+**只修改旁白**　已有画面且素材同步时，可在场景接口中随新旁白传入 `preserveVisuals: true`，保留图片和视频片段。锁定仅持续到本次修改成功或撤销。画面也要变动时请用普通重生成。接口示例见上方英文说明。
 
 ## Contributing
 

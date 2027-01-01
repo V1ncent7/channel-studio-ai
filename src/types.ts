@@ -148,6 +148,8 @@ export type SceneReview = {
   sceneIndex: number;
   assetSyncState: SceneAssetSyncState;
   generatedAssetSignature?: string;
+  /** Operator-approved visuals for a pending narration edit, retained through retry/resume. */
+  pendingNarration?: Pick<SceneAsset, "imageSrc" | "videoSrc">;
   consistency: SceneConsistencyReport;
 };
 

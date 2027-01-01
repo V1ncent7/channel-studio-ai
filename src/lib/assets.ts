@@ -1,5 +1,6 @@
 import {createWriteStream} from "node:fs";
-import {mkdir, writeFile} from "node:fs/promises";
+import {mkdir, rm, stat, writeFile} from "node:fs/promises";
+import {randomUUID} from "node:crypto";
 import {Readable} from "node:stream";
 import {pipeline} from "node:stream/promises";
 import path from "node:path";
@@ -466,6 +467,59 @@ export function mergePlanWithAssets(
   };
 }
 
+const generateSceneAudio = (
+  scene: VideoPlan["scenes"][number],
+  audioPath: string,
+  {voicePresetId, trace}: AssetGenerationOptions
+) => generateAudioAsset({
+  text: humanizeVoiceoverText(scene.voiceover, {seed: scene.id.length + scene.id.charCodeAt(0)}),
+  audioPath,
+  voicePresetId,
+  trace
+});
+
+/** Keep the previous revision playable until the replacement speech and timings are valid. */
+export const regenerateSceneNarration = async (
+  scene: VideoPlan["scenes"][number],
+  sceneIndex: number,
+  previous: SceneAsset,
+  outputDir: string,
+  options: AssetGenerationOptions
+): Promise<SceneAsset> => {
+  const visuals = previous.videoSrc ? [previous.imageSrc, previous.videoSrc] : [previous.imageSrc];
+  for (const src of visuals) {
+    const file = await stat(path.resolve(publicDir, src)).catch(() => undefined);
+    if (!file?.isFile() || !file.size) throw new Error("保留的画面文件不可用，请先恢复或解除锁定。");
+  }
+
+  const audioPath = path.join(outputDir, `${getSceneStem(sceneIndex, scene.id)}-voice-${randomUUID()}.mp3`);
+  try {
+    const {durationInSeconds, subtitleSegments} = await generateSceneAudio(scene, audioPath, options);
+    if (!Number.isFinite(durationInSeconds) || durationInSeconds <= 0 || !(await stat(audioPath)).size) {
+      throw new Error("配音文件或时长无效，请重新生成。");
+    }
+    let lastStart = 0;
+    let lastEnd = 0;
+    for (const {startMs, endMs} of subtitleSegments ?? []) {
+      if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < lastStart ||
+          endMs <= startMs || endMs < lastEnd || endMs > Math.ceil(durationInSeconds * 1000)) {
+        throw new Error("字幕时间与新配音不匹配，请检查后重试。");
+      }
+      lastStart = startMs;
+      lastEnd = endMs;
+    }
+    return {
+      ...previous,
+      audioSrc: toPublicRelative(audioPath),
+      actualAudioDurationInSeconds: durationInSeconds,
+      subtitleSegments
+    };
+  } catch (error) {
+    await rm(audioPath, {force: true}).catch(() => undefined);
+    throw error;
+  }
+};
+
 export const generateSceneAsset = async ({
   plan,
   scene,
@@ -526,12 +580,7 @@ export const generateSceneAsset = async ({
       client,
       format
     }),
-    generateAudioAsset({
-      text: humanizeVoiceoverText(scene.voiceover, {seed: scene.id.length + scene.id.charCodeAt(0)}),
-      audioPath,
-      voicePresetId: options.voicePresetId,
-      trace
-    })
+    generateSceneAudio(scene, audioPath, options)
   ]);
 
   await trace?.log("assets.scene.done", "Scene image and audio generated.", {

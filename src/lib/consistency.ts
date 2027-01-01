@@ -328,21 +328,26 @@ export const rebuildDraftReviews = (draft: VideoDraft): SceneReview[] => {
   const existingMap = new Map(draft.sceneReviews.map((review) => [review.sceneId, review]));
   return draft.plan.scenes.map((scene, index) => {
     // A manifest entry identifies a scene, but cannot attest to which revision was generated.
-    const signature = existingMap.get(scene.id)?.generatedAssetSignature;
-    return buildSceneReview({
+    const previous = existingMap.get(scene.id);
+    const next = buildSceneReview({
       scene,
       sceneIndex: index,
       contentPresetId: draft.contentPresetId,
       generateAssets: draft.generateAssets,
-      generatedAssetSignature: signature
+      generatedAssetSignature: previous?.generatedAssetSignature
     });
+    if (previous?.pendingNarration && next.assetSyncState !== "synced") {
+      next.pendingNarration = previous.pendingNarration;
+    }
+    return next;
   });
 };
 
 export const getHighRiskSceneIds = (draft: VideoDraft): string[] => {
   const maxFixes = Number(process.env.QUALITY_GATE_MAX_FIXES ?? "3");
   return draft.sceneReviews
-    .filter((review) => review.consistency.riskLevel === "high" || review.assetSyncState === "stale")
+    .filter((review) => !review.pendingNarration &&
+      (review.consistency.riskLevel === "high" || review.assetSyncState === "stale"))
     .sort((left, right) => left.consistency.score - right.consistency.score)
     .slice(0, maxFixes)
     .map((review) => review.sceneId);

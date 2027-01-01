@@ -178,7 +178,7 @@ const splitSegmentIntoCues = (
  * by `TRANSITION_GUARD_FRAMES` (slightly larger than the max transition) so the
  * subtitle exits BEFORE any cross-fade can blend it into the next scene.
  */
-const TRANSITION_GUARD_FRAMES = 24;
+export const TRANSITION_GUARD_FRAMES = 24;
 
 export const buildSubtitleCuesFromSegments = (
   segments: TimedSubtitleSegment[],

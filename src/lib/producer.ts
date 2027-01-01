@@ -1,10 +1,11 @@
-import {mkdir, writeFile} from "node:fs/promises";
+import {mkdir, rm, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {
   canGenerateAssetPack,
   generateAssetsForPlan,
   generateManifestBackgroundMusic,
   generateSceneAsset,
+  regenerateSceneNarration,
   mergePlanWithAssets,
   mergeSceneWithAsset
 } from "./assets";
@@ -18,6 +19,7 @@ import {runIterativePlanAgent} from "./iterative-plan-agent";
 import {generateMotionBriefs} from "./motion-brief";
 import {createOpenAIClient, type GenerateVideoPlanOptions} from "./openai";
 import {CONFIG} from "./config";
+import {TRANSITION_GUARD_FRAMES} from "./captions";
 import {publicDir, slugify} from "./paths";
 import {DEFAULT_PRESENTER_PRESET_ID, resolvePresenterPreset} from "./presenter-presets";
 import {assessGeneratedAssets} from "./quality-gate";
@@ -96,6 +98,8 @@ export type ProduceVideoResult = DraftVideoResult & {
 
 export type ScenePatch = Partial<Pick<VideoScene, "title" | "summary" | "voiceover" | "imagePrompt">> & {
   bullets?: string[];
+  /** Keep the current image/clip for this speech edit. False cancels a pending lock. */
+  preserveVisuals?: boolean;
 };
 
 const emitProgress = async (
@@ -260,7 +264,29 @@ export const updateDraftScene = async (
   trace?: TraceWriter
 ): Promise<DraftVideoResult> => {
   const {scene, sceneIndex} = getSceneById(result.draft, sceneId);
-  result.draft.plan.scenes[sceneIndex] = updateSceneFromPatch(scene, patch);
+  const updated = updateSceneFromPatch(scene, patch);
+  const review = result.draft.sceneReviews.find(item => item.sceneId === sceneId);
+  if (patch.preserveVisuals !== undefined && typeof patch.preserveVisuals !== "boolean") {
+    throw new Error("preserveVisuals 必须为布尔值。");
+  }
+  if (patch.preserveVisuals ?? Boolean(review?.pendingNarration)) {
+    if (!result.usedAssets || !result.draft.generateAssets || !scene.imageSrc || !review) {
+      throw new Error("场景尚无可保留的画面。");
+    }
+    if (updated.summary !== scene.summary || updated.imagePrompt !== scene.imagePrompt ||
+        updated.title !== scene.title || JSON.stringify(updated.bullets) !== JSON.stringify(scene.bullets)) {
+      throw new Error("保留画面时仅可修改旁白，请先解除锁定再修改其他内容。");
+    }
+    const currentSignature = buildSceneAssetSignature(scene);
+    if (!review.pendingNarration && (review.generatedAssetSignature !== currentSignature ||
+        currentSignature === buildSceneAssetSignature(updated))) {
+      throw new Error("仅可在已同步的场景修改旁白时保留画面。");
+    }
+    review.pendingNarration ??= {imageSrc: scene.imageSrc, videoSrc: scene.videoSrc};
+  } else if (review) {
+    delete review.pendingNarration;
+  }
+  result.draft.plan.scenes[sceneIndex] = updated;
   result.draft.sceneReviews = rebuildDraftReviews(result.draft);
   result.draft = applyDraftReviewPolicy(result.draft);
   await trace?.log("draft.scene.update", "Scene updated in review draft.", {
@@ -283,28 +309,67 @@ export const regenerateDraftSceneAssets = async (
   }
 
   const {scene, sceneIndex} = getSceneById(result.draft, sceneId);
-  const client = process.env.OPENAI_API_KEY ? createOpenAIClient() : null;
+  const lock = result.draft.sceneReviews.find(item => item.sceneId === sceneId)?.pendingNarration;
   const regenSettingAnchor = result.draft.characterBible
     ? buildSettingConsistencyClause(result.draft.characterBible)
     : undefined;
-  const asset = await generateSceneAsset({
-    plan: result.draft.plan,
-    scene,
-    sceneIndex,
-    format: result.draft.format,
-    client,
+  const previous = result.draft.manifest?.assets.find(item => item.sceneId === sceneId);
+  if (lock && (!previous || !lock.imageSrc || lock.imageSrc !== scene.imageSrc ||
+      lock.videoSrc !== scene.videoSrc || lock.imageSrc !== previous.imageSrc || lock.videoSrc !== previous.videoSrc)) {
+    throw new Error("保留的画面与素材清单不一致，请核对后重试。");
+  }
+  if (lock && reviewDomainText(result.draft)?.passed === false) {
+    throw new Error("当前文案未通过领域合规检查，请修改后再配音。");
+  }
+  const options = {
+    enableVideo: result.draft.enableVideo,
+    videoSceneLimit: result.draft.videoSceneLimit,
+    voicePresetId: result.draft.voicePresetId,
+    contentPresetId: result.draft.contentPresetId,
+    topicTemplateId: result.draft.topicTemplateId,
     outputDir: result.draft.assetOutputDir,
-    options: {
-      enableVideo: result.draft.enableVideo,
-      videoSceneLimit: result.draft.videoSceneLimit,
-      voicePresetId: result.draft.voicePresetId,
-      contentPresetId: result.draft.contentPresetId,
-      topicTemplateId: result.draft.topicTemplateId,
-      outputDir: result.draft.assetOutputDir,
-      trace,
-      settingAnchor: regenSettingAnchor
+    trace,
+    settingAnchor: regenSettingAnchor
+  };
+  const asset = lock && previous
+    ? await regenerateSceneNarration(scene, sceneIndex, previous, options.outputDir, options)
+    : await generateSceneAsset({
+        plan: result.draft.plan,
+        scene,
+        sceneIndex,
+        format: result.draft.format,
+        client: process.env.OPENAI_API_KEY ? createOpenAIClient() : null,
+        outputDir: options.outputDir,
+        options
+      });
+  const padding = deriveScenePaddingConfig(resolveVoiceProfile(result.draft.voicePresetId));
+  const merged = mergeSceneWithAsset(scene, asset, padding);
+  const lastCue = asset.subtitleSegments?.at(-1);
+  if (lastCue) {
+    // SceneCard reserves transition frames and rounds the cue up to a whole frame.
+    const fps = result.draft.plan.fps;
+    const requiredFrames = Math.ceil((lastCue.endMs / 1000) * fps) + TRANSITION_GUARD_FRAMES;
+    merged.durationInSeconds = Math.max(merged.durationInSeconds, requiredFrames / fps);
+  }
+
+  // Stage the change until all asynchronous work succeeds. Another edit can arrive meanwhile.
+  const plan = result.draft.plan;
+  let bgmSrc: string | undefined;
+  try {
+    if (!skipBgm) {
+      bgmSrc = await generateManifestBackgroundMusic({
+        plan: {...plan, scenes: plan.scenes.map((s, i) => i === sceneIndex ? merged : s)},
+        outputDir: options.outputDir,
+        trace
+      });
     }
-  });
+    if (result.draft.plan.scenes[sceneIndex] !== scene) {
+      throw new Error("生成期间场景发生了变化，请重新检查修改。");
+    }
+  } catch (error) {
+    if (lock) await rm(path.resolve(publicDir, asset.audioSrc), {force: true}).catch(() => undefined);
+    throw error;
+  }
 
   const manifest = result.draft.manifest ?? {
     format: result.draft.format,
@@ -318,22 +383,10 @@ export const regenerateDraftSceneAssets = async (
     manifest.assets.push(asset);
   }
   manifest.generatedAt = new Date().toISOString();
-
-  result.draft.plan.scenes[sceneIndex] = mergeSceneWithAsset(
-    result.draft.plan.scenes[sceneIndex],
-    asset,
-    deriveScenePaddingConfig(resolveVoiceProfile(result.draft.voicePresetId))
-  );
+  result.draft.plan.scenes[sceneIndex] = merged;
   if (!skipBgm) {
-    manifest.bgmSrc = await generateManifestBackgroundMusic({
-      plan: result.draft.plan,
-      outputDir: result.draft.assetOutputDir,
-      trace
-    });
-    result.draft.plan = {
-      ...result.draft.plan,
-      bgmSrc: manifest.bgmSrc
-    };
+    manifest.bgmSrc = bgmSrc;
+    result.draft.plan = {...result.draft.plan, bgmSrc};
   }
   result.draft.manifest = manifest;
 
@@ -346,6 +399,7 @@ export const regenerateDraftSceneAssets = async (
 
   await trace?.log("draft.scene.regenerated", "Scene assets regenerated.", {
     sceneId,
+    preservedVisuals: Boolean(lock),
     sceneIndex
   });
   await persistDraftArtifacts(result);
@@ -516,6 +570,9 @@ export const generateAssetsForDraft = async (
 ): Promise<DraftVideoResult> => {
   const {draft} = result;
 
+  if (draft.sceneReviews.some(review => review.pendingNarration)) {
+    throw new Error("有待更新旁白的锁定画面，请先完成逐场景更新或解除锁定。");
+  }
   if (!canGenerateAssetPack()) {
     throw new Error("素材服务未配置（缺少图片或语音 API Key），无法生成素材。");
   }
